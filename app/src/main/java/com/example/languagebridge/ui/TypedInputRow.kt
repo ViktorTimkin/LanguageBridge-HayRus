@@ -35,15 +35,15 @@ import com.example.languagebridge.ui.theme.AppColors
 @Composable
 fun TypedInputRow(
     language: Language,
-    onSend: (Language, String) -> Unit,
+    isBusy: Boolean,
+    onSend: (Language, String) -> Boolean,
     placeholderFlipped: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     var typedText by remember { mutableStateOf("") }
-
+    val canSend = !isBusy && typedText.isNotBlank()
     val send: () -> Unit = {
-        if (typedText.isNotBlank()) {
-            onSend(language, typedText)
+        if (canSend && onSend(language, typedText)) {
             typedText = ""
         }
     }
@@ -90,9 +90,16 @@ fun TypedInputRow(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape)
-                        .clickable { send() },
+                        .clickable(enabled = canSend) { send() },
                 ) {
-                    Text("➤", color = AppColors.AccentBlue)
+                    Text(
+                        text = "➤",
+                        color = if (canSend) {
+                            AppColors.AccentBlue
+                        } else {
+                            AppColors.TextSecondary
+                        }
+                    )
                 }
             }
         },

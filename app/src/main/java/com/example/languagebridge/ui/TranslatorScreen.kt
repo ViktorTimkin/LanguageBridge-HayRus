@@ -103,8 +103,11 @@ fun TranslatorScreen(
             AnimatedVisibility(visible = showTyping) {
                 TypedInputRow(
                     language = topLanguage,
+                    isBusy = viewModel.isBusy,
                     placeholderFlipped = !topZoneFlipped,
-                    onSend = { lang, text -> viewModel.translateTyped(lang, text) },
+                    onSend = { lang, text ->
+                        viewModel.translateTyped(lang, text)
+                    },
                 )
             }
 
@@ -193,7 +196,10 @@ fun TranslatorScreen(
             AnimatedVisibility(visible = showTyping) {
                 TypedInputRow(
                     language = bottomLanguage,
-                    onSend = { lang, text -> viewModel.translateTyped(lang, text) },
+                    isBusy = viewModel.isBusy,
+                    onSend = { lang, text ->
+                        viewModel.translateTyped(lang, text)
+                    },
                 )
             }
             viewModel.errorMessage?.let {

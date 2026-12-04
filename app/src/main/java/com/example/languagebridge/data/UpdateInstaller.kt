@@ -1,12 +1,14 @@
 
 package com.example.languagebridge.data
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import android.util.Log
 import android.widget.Toast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -84,6 +86,7 @@ object UpdateInstaller {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            Log.e("UpdateInstaller", "Failed to download update", e)
             null
         } finally {
             connection?.disconnect()
@@ -93,7 +96,7 @@ object UpdateInstaller {
             }
         }
     }
-
+    @SuppressLint("RequestInstallPackagesPolicy")
     fun install(context: Context, apk: File) {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(
@@ -150,7 +153,7 @@ class InstallResultReceiver : BroadcastReceiver() {
                         )
                     } else {
                         @Suppress("DEPRECATION")
-                        intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+                        intent.getParcelableExtra(Intent.EXTRA_INTENT)
                     }
 
                 confirm?.let {

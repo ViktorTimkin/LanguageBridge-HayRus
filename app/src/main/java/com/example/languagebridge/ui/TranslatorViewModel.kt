@@ -108,8 +108,8 @@ class TranslatorViewModel(
         }
     }
 
-    fun translateTyped(sourceLanguage: Language, text: String) {
-        if (text.isBlank() || isBusy) return
+    fun translateTyped(sourceLanguage: Language, text: String): Boolean {
+        if (text.isBlank() || isBusy) return false
 
         errorMessage = null
         isBusy = true
@@ -154,6 +154,7 @@ class TranslatorViewModel(
                 isBusy = false
             }
         }
+        return true
     }
 
     fun speakTurn(
