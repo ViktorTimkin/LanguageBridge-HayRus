@@ -39,8 +39,8 @@ class TranslatorViewModel(
         conversation.clear()
     }
 
-    fun startListening(sourceLanguage: Language) {
-        if (isBusy) return
+    fun startListening(sourceLanguage: Language): Boolean {
+        if (isBusy) return false
 
         errorMessage = null
         isBusy = true
@@ -60,6 +60,7 @@ class TranslatorViewModel(
                 isBusy = false
             }
         }
+        return true
     }
 
     fun stopListening(sourceLanguage: Language) {
@@ -162,11 +163,18 @@ class TranslatorViewModel(
         language: Language,
         slow: Boolean
     ) {
+        if (isBusy) return
+
         val text = if (language == Language.ARMENIAN) {
             turn.armenianText
         } else {
             turn.russianText
         }
+
+        if (text.isBlank()) return
+
+        errorMessage = null
+        isBusy = true
 
         viewModelScope.launch {
             try {
@@ -186,6 +194,8 @@ class TranslatorViewModel(
                 throw e
             } catch (e: Exception) {
                 errorMessage = "Ошибка озвучки: ${e.message}"
+            } finally {
+                isBusy = false
             }
         }
     }

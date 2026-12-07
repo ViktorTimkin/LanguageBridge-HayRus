@@ -137,7 +137,11 @@ fun TranslatorScreen(
                     Text("⇅ Поменять стороны", color = AppColors.TextPrimary, fontSize = 13.sp)
                 }
                 Button(
-                    onClick = { topZoneFlipped = !topZoneFlipped },
+                    enabled = !viewModel.isBusy,
+                    onClick = {
+                        topLanguage = topLanguage.other()
+                        onTopLanguageChanged(topLanguage)
+                    },
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     modifier = Modifier.height(36.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentBlue),

@@ -55,7 +55,7 @@ fun ConversationZone(
     listState: LazyListState,
     hasMicPermission: Boolean,
     isBusy: Boolean,
-    onPressStart: (Language) -> Unit,
+    onPressStart: (Language) -> Boolean,
     onPressEnd: (Language) -> Unit,
     onSpeakNormal: (ConversationTurn) -> Unit,
     onSpeakSlow: (ConversationTurn) -> Unit,
@@ -72,8 +72,7 @@ fun ConversationZone(
 
     LaunchedEffect(isPressed) {
         if (isPressed && hasMicPermission) {
-            isRecordingSession = true
-            onPressStart(language)
+            isRecordingSession = onPressStart(language)
         } else if (!isPressed && isRecordingSession) {
             isRecordingSession = false
             onPressEnd(language)
@@ -134,16 +133,22 @@ fun ConversationZone(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(
                             onClick = { onSpeakNormal(turn) },
+                            enabled = !isBusy,
                             modifier = Modifier.size(32.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
                                 contentDescription = "Повторить на обычной скорости",
-                                tint = AppColors.AccentBlue
+                                tint = if (isBusy) {
+                                    AppColors.TextSecondary
+                                } else {
+                                    AppColors.AccentBlue
+                                }
                             )
                         }
                         IconButton(
                             onClick = { onSpeakSlow(turn) },
+                            enabled = !isBusy,
                             modifier = Modifier.size(32.dp)
                         ) {
                             Box {
@@ -158,7 +163,11 @@ fun ConversationZone(
                                 Icon(
                                     imageVector = Icons.Default.PlayArrow,
                                     contentDescription = "Повторить медленно",
-                                    tint = AppColors.AccentBlue,
+                                    tint = if (isBusy) {
+                                        AppColors.TextSecondary
+                                    } else {
+                                        AppColors.AccentBlue
+                                    },
                                     modifier = Modifier
                                         .size(24.dp)
                                         .offset(x = 3.dp)
@@ -172,6 +181,8 @@ fun ConversationZone(
 
         Button(
             onClick = {},
+            enabled = hasMicPermission &&
+                    (!isBusy || isRecordingSession),
             interactionSource = interactionSource,
             shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(
