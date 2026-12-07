@@ -126,17 +126,6 @@ fun TranslatorScreen(
                     )
                 }
                 Button(
-                    onClick = {
-                        topLanguage = topLanguage.other()
-                        onTopLanguageChanged(topLanguage)
-                    },
-                    contentPadding = PaddingValues(horizontal = 12.dp),
-                    modifier = Modifier.height(36.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentBlue),
-                ) {
-                    Text("⇅ Поменять стороны", color = AppColors.TextPrimary, fontSize = 13.sp)
-                }
-                Button(
                     enabled = !viewModel.isBusy,
                     onClick = {
                         topLanguage = topLanguage.other()
@@ -144,9 +133,33 @@ fun TranslatorScreen(
                     },
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     modifier = Modifier.height(36.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentBlue),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AppColors.AccentBlue
+                    ),
                 ) {
-                    Text("🔄 Верхний чат", color = AppColors.TextPrimary, fontSize = 13.sp)
+                    Text(
+                        "⇅ Поменять стороны",
+                        color = AppColors.TextPrimary,
+                        fontSize = 13.sp
+                    )
+                }
+
+                Button(
+                    enabled = !viewModel.isBusy,
+                    onClick = {
+                        topZoneFlipped = !topZoneFlipped
+                    },
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    modifier = Modifier.height(36.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AppColors.AccentBlue
+                    ),
+                ) {
+                    Text(
+                        "🔄 Верхний чат",
+                        color = AppColors.TextPrimary,
+                        fontSize = 13.sp
+                    )
                 }
 
                 Box {

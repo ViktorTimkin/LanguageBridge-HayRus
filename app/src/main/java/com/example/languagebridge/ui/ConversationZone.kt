@@ -70,6 +70,12 @@ fun ConversationZone(
 
     var isRecordingSession by remember { mutableStateOf(value = false) }
 
+    val playbackTint = if (isBusy) {
+        AppColors.TextSecondary
+    } else {
+        AppColors.AccentBlue
+    }
+
     LaunchedEffect(isPressed) {
         if (isPressed && hasMicPermission) {
             isRecordingSession = onPressStart(language)
@@ -139,11 +145,7 @@ fun ConversationZone(
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
                                 contentDescription = "Повторить на обычной скорости",
-                                tint = if (isBusy) {
-                                    AppColors.TextSecondary
-                                } else {
-                                    AppColors.AccentBlue
-                                }
+                                tint = playbackTint
                             )
                         }
                         IconButton(
@@ -155,7 +157,7 @@ fun ConversationZone(
                                 Icon(
                                     imageVector = Icons.Default.PlayArrow,
                                     contentDescription = null,
-                                    tint = AppColors.AccentBlue.copy(alpha = 0.5f),
+                                    tint = playbackTint.copy(alpha = 0.5f),
                                     modifier = Modifier
                                         .size(24.dp)
                                         .offset(x = (-3).dp)
@@ -163,11 +165,7 @@ fun ConversationZone(
                                 Icon(
                                     imageVector = Icons.Default.PlayArrow,
                                     contentDescription = "Повторить медленно",
-                                    tint = if (isBusy) {
-                                        AppColors.TextSecondary
-                                    } else {
-                                        AppColors.AccentBlue
-                                    },
+                                    tint = playbackTint,
                                     modifier = Modifier
                                         .size(24.dp)
                                         .offset(x = 3.dp)
@@ -199,7 +197,7 @@ fun ConversationZone(
             Text(
                 text = when {
                     !hasMicPermission -> "Нет разрешения на микрофон"
-                    isPressed -> "Слушаю..."
+                    isPressed && isRecordingSession -> "Слушаю..."
                     isBusy -> "Обработка..."
                     else -> language.holdToSpeakPrompt
                 },

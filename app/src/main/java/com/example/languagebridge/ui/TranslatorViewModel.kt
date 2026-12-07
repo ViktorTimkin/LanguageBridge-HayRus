@@ -56,8 +56,11 @@ class TranslatorViewModel(
                 throw e
             } catch (e: Exception) {
                 errorMessage = "Ошибка запуска микрофона: ${e.message}"
-                activeLanguage = null
-                isBusy = false
+
+                if (activeLanguage == sourceLanguage) {
+                    activeLanguage = null
+                    isBusy = false
+                }
             }
         }
         return true
