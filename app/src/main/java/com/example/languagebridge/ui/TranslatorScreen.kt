@@ -39,7 +39,8 @@ import androidx.compose.ui.unit.sp
 import com.example.languagebridge.data.AppPreferences
 import com.example.languagebridge.data.Language
 import com.example.languagebridge.ui.theme.AppColors
-
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 @Composable
 fun TranslatorScreen(
     viewModel: TranslatorViewModel,
@@ -56,6 +57,8 @@ fun TranslatorScreen(
     var topZoneFlipped by remember { mutableStateOf(true) }
     var showTyping by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
+    var showClearDialog by remember { mutableStateOf(false) }
+    val canClearChat = viewModel.conversation.isNotEmpty() && !viewModel.isBusy
     var textScaleIndex by remember { mutableStateOf(initialTextScaleIndex) }
     val textScale = AppPreferences.TEXT_SCALES[textScaleIndex]
 
@@ -69,7 +72,52 @@ fun TranslatorScreen(
             bottomListState.animateScrollToItem(lastIndex)
         }
     }
-
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showClearDialog = false
+            },
+            containerColor = AppColors.BubbleBackground,
+            title = {
+                Text(
+                    text = "Очистить чат?",
+                    color = AppColors.TextPrimary
+                )
+            },
+            text = {
+                Text(
+                    text = "Все сообщения текущего разговора будут удалены.",
+                    color = AppColors.TextSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = canClearChat,
+                    onClick = {
+                        viewModel.clearConversation()
+                        showClearDialog = false
+                    }
+                ) {
+                    Text(
+                        text = "Очистить",
+                        color = AppColors.ErrorRed
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showClearDialog = false
+                    }
+                ) {
+                    Text(
+                        text = "Отмена",
+                        color = AppColors.TextPrimary
+                    )
+                }
+            }
+        )
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -179,17 +227,31 @@ fun TranslatorScreen(
                         containerColor = AppColors.BubbleBackground,
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Очистить чат", color = AppColors.ErrorRed) },
+                            enabled = canClearChat,
+                            text = {
+                                Text(
+                                    text = "Очистить чат",
+                                    color = if (canClearChat) {
+                                        AppColors.ErrorRed
+                                    } else {
+                                        AppColors.TextSecondary
+                                    }
+                                )
+                            },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
                                     contentDescription = null,
-                                    tint = AppColors.ErrorRed,
+                                    tint = if (canClearChat) {
+                                        AppColors.ErrorRed
+                                    } else {
+                                        AppColors.TextSecondary
+                                    }
                                 )
                             },
                             onClick = {
-                                viewModel.clearConversation()
                                 menuExpanded = false
+                                showClearDialog = true
                             },
                         )
                         DropdownMenuItem(

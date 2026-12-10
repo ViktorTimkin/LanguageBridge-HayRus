@@ -36,7 +36,10 @@ class TranslatorViewModel(
     private var activeLanguage: Language? = null
 
     fun clearConversation() {
+        if (isBusy) return
+
         conversation.clear()
+        errorMessage = null
     }
 
     fun startListening(sourceLanguage: Language): Boolean {
