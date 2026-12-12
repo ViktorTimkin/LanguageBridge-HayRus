@@ -49,12 +49,14 @@ fun TranslatorScreen(
     onTopLanguageChanged: (Language) -> Unit,
     initialTextScaleIndex: Int,
     onTextScaleChanged: (Int) -> Unit,
+    initialTopZoneFlipped: Boolean,
+    onTopZoneFlippedChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var topLanguage by remember { mutableStateOf(initialTopLanguage) }
     val bottomLanguage = topLanguage.other()
 
-    var topZoneFlipped by remember { mutableStateOf(true) }
+    var topZoneFlipped by remember { mutableStateOf(initialTopZoneFlipped) }
     var showTyping by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
@@ -196,6 +198,7 @@ fun TranslatorScreen(
                     enabled = !viewModel.isBusy,
                     onClick = {
                         topZoneFlipped = !topZoneFlipped
+                        onTopZoneFlippedChanged(topZoneFlipped)
                     },
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     modifier = Modifier.height(36.dp),

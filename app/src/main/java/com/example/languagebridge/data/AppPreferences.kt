@@ -1,20 +1,21 @@
 package com.example.languagebridge.data
 
 import android.content.Context
+import androidx.core.content.edit
 
 object AppPreferences {
     private const val PREFS_NAME = "hayrus_prefs"
     private const val KEY_TOP_LANGUAGE = "top_language"
     private const val KEY_TEXT_SCALE = "text_scale_index"
-
+    private const val KEY_TOP_ZONE_FLIPPED = "top_zone_flipped"
     val TEXT_SCALES = listOf(1.0f, 1.3f, 1.6f)
     val TEXT_SCALE_LABELS = listOf("Обычный", "Крупный", "Очень крупный")
 
     fun saveTopLanguage(context: Context, language: Language) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_TOP_LANGUAGE, language.name)
-            .apply()
+            .edit {
+                putString(KEY_TOP_LANGUAGE, language.name)
+            }
     }
 
     fun loadTopLanguage(context: Context): Language {
@@ -28,9 +29,9 @@ object AppPreferences {
 
     fun saveTextScaleIndex(context: Context, index: Int) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putInt(KEY_TEXT_SCALE, index)
-            .apply()
+            .edit {
+                putInt(KEY_TEXT_SCALE, index)
+            }
     }
 
     fun loadTextScaleIndex(context: Context): Int {
@@ -38,5 +39,18 @@ object AppPreferences {
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getInt(KEY_TEXT_SCALE, 0)
             .coerceIn(0, TEXT_SCALES.lastIndex)
+    }
+
+    fun saveTopZoneFlipped(context: Context, flipped: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit {
+                putBoolean(KEY_TOP_ZONE_FLIPPED, flipped)
+            }
+    }
+
+    fun loadTopZoneFlipped(context: Context): Boolean {
+        return context
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_TOP_ZONE_FLIPPED, true)
     }
 }

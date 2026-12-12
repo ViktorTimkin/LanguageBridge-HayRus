@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
 
         val initialTopLanguage = AppPreferences.loadTopLanguage(this)
         val initialTextScaleIndex = AppPreferences.loadTextScaleIndex(this)
+        val initialTopZoneFlipped = AppPreferences.loadTopZoneFlipped(this)
 
         val speechRecognition = SpeechRecognitionService(
             speechKey = BuildConfig.AZURE_SPEECH_KEY,
@@ -91,6 +92,13 @@ class MainActivity : ComponentActivity() {
                         AppPreferences.saveTextScaleIndex(
                             this@MainActivity,
                             index
+                        )
+                    },
+                    initialTopZoneFlipped = initialTopZoneFlipped,
+                    onTopZoneFlippedChanged = { flipped ->
+                        AppPreferences.saveTopZoneFlipped(
+                            this@MainActivity,
+                            flipped
                         )
                     }
                 )
