@@ -1,4 +1,3 @@
-
 package com.example.languagebridge.ui
 
 import androidx.compose.runtime.getValue
@@ -47,6 +46,7 @@ class TranslatorViewModel(
     fun updateAutoSpeakEnabled(enabled: Boolean) {
         autoSpeakEnabled = enabled
     }
+
     fun startListening(sourceLanguage: Language): Boolean {
         if (isBusy) return false
 
@@ -78,7 +78,6 @@ class TranslatorViewModel(
         if (activeLanguage != sourceLanguage) return
 
         activeLanguage = null
-        val targetLanguage = sourceLanguage.other()
 
         viewModelScope.launch {
             try {
@@ -87,30 +86,8 @@ class TranslatorViewModel(
                 val outcome = speechRecognition.stopListening()
                     ?: return@launch
 
-                when (outcome) {
-                    is TranslationOutcome.Success -> {
-                        conversation.add(
-                            createTurn(sourceLanguage, outcome)
-                        )
+                handleTranslationOutcome(sourceLanguage, outcome)
 
-                        if (autoSpeakEnabled) {
-                            try {
-                                speechSynthesis.speak(
-                                    outcome.translatedText,
-                                    targetLanguage.voiceName
-                                )
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                errorMessage = "Ошибка озвучки: ${e.message}"
-                            }
-                        }
-                    }
-
-                    is TranslationOutcome.Error -> {
-                        errorMessage = outcome.message
-                    }
-                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -128,40 +105,16 @@ class TranslatorViewModel(
         errorMessage = null
         isBusy = true
 
-        val targetLanguage = sourceLanguage.other()
-
         viewModelScope.launch {
             try {
-                when (
-                    val outcome = textTranslation.translateText(
-                        text = text,
-                        sourceLangShort = sourceLanguage.translationCode,
-                        targetLangShort = targetLanguage.translationCode,
-                    )
-                ) {
-                    is TranslationOutcome.Success -> {
-                        conversation.add(
-                            createTurn(sourceLanguage, outcome)
-                        )
+                val outcome = textTranslation.translateText(
+                    text = text,
+                    sourceLangShort = sourceLanguage.translationCode,
+                    targetLangShort = sourceLanguage.other().translationCode,
+                )
 
-                        if (autoSpeakEnabled) {
-                            try {
-                                speechSynthesis.speak(
-                                    outcome.translatedText,
-                                    targetLanguage.voiceName
-                                )
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                errorMessage = "Ошибка озвучки: ${e.message}"
-                            }
-                        }
-                    }
+                handleTranslationOutcome(sourceLanguage, outcome)
 
-                    is TranslationOutcome.Error -> {
-                        errorMessage = outcome.message
-                    }
-                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -170,6 +123,7 @@ class TranslatorViewModel(
                 isBusy = false
             }
         }
+
         return true
     }
 
@@ -239,5 +193,35 @@ class TranslatorViewModel(
             armenianTranscription =
                 ArmenianTransliterator.transliterate(armenianText),
         )
+    }
+
+    private suspend fun handleTranslationOutcome(
+        sourceLanguage: Language,
+        outcome: TranslationOutcome
+    ) {
+        when (outcome) {
+            is TranslationOutcome.Success -> {
+                conversation.add(
+                    createTurn(sourceLanguage, outcome)
+                )
+
+                if (autoSpeakEnabled && outcome.translatedText.isNotBlank()) {
+                    try {
+                        speechSynthesis.speak(
+                            outcome.translatedText,
+                            sourceLanguage.other().voiceName
+                        )
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        errorMessage = "Ошибка озвучки: ${e.message}"
+                    }
+                }
+            }
+
+            is TranslationOutcome.Error -> {
+                errorMessage = outcome.message
+            }
+        }
     }
 }
