@@ -41,6 +41,7 @@ import com.example.languagebridge.data.Language
 import com.example.languagebridge.ui.theme.AppColors
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Switch
 @Composable
 fun TranslatorScreen(
     viewModel: TranslatorViewModel,
@@ -51,6 +52,7 @@ fun TranslatorScreen(
     onTextScaleChanged: (Int) -> Unit,
     initialTopZoneFlipped: Boolean,
     onTopZoneFlippedChanged: (Boolean) -> Unit,
+    onAutoSpeakChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var topLanguage by remember { mutableStateOf(initialTopLanguage) }
@@ -269,6 +271,30 @@ fun TranslatorScreen(
                                 textScaleIndex =
                                     (textScaleIndex + 1) % AppPreferences.TEXT_SCALES.size
                                 onTextScaleChanged(textScaleIndex)
+                            },
+                        )
+                        DropdownMenuItem(
+                            enabled = !viewModel.isBusy,
+                            text = {
+                                Text(
+                                    text = "Автоматическая озвучка",
+                                    color = if (viewModel.isBusy) {
+                                        AppColors.TextSecondary
+                                    } else {
+                                        AppColors.TextPrimary
+                                    }
+                                )
+                            },
+                            trailingIcon = {
+                                Switch(
+                                    checked = viewModel.autoSpeakEnabled,
+                                    onCheckedChange = null,
+                                    enabled = !viewModel.isBusy,
+                                )
+                            },
+                            onClick = {
+                                onAutoSpeakChanged(!viewModel.autoSpeakEnabled)
+                                menuExpanded = false
                             },
                         )
                     }

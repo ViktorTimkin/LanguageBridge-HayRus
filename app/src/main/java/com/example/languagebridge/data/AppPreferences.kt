@@ -10,7 +10,7 @@ object AppPreferences {
     private const val KEY_TOP_ZONE_FLIPPED = "top_zone_flipped"
     val TEXT_SCALES = listOf(1.0f, 1.3f, 1.6f)
     val TEXT_SCALE_LABELS = listOf("Обычный", "Крупный", "Очень крупный")
-
+    private const val KEY_AUTO_SPEAK_ENABLED = "auto_speak_enabled"
     fun saveTopLanguage(context: Context, language: Language) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit {
@@ -52,5 +52,18 @@ object AppPreferences {
         return context
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_TOP_ZONE_FLIPPED, true)
+    }
+
+    fun saveAutoSpeakEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit {
+                putBoolean(KEY_AUTO_SPEAK_ENABLED, enabled)
+            }
+    }
+
+    fun loadAutoSpeakEnabled(context: Context): Boolean {
+        return context
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_AUTO_SPEAK_ENABLED, true)
     }
 }

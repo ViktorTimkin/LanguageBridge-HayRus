@@ -32,6 +32,8 @@ class TranslatorViewModel(
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
+    var autoSpeakEnabled by mutableStateOf(true)
+        private set
     private var startJob: Job? = null
     private var activeLanguage: Language? = null
 
@@ -42,6 +44,9 @@ class TranslatorViewModel(
         errorMessage = null
     }
 
+    fun updateAutoSpeakEnabled(enabled: Boolean) {
+        autoSpeakEnabled = enabled
+    }
     fun startListening(sourceLanguage: Language): Boolean {
         if (isBusy) return false
 
@@ -88,15 +93,17 @@ class TranslatorViewModel(
                             createTurn(sourceLanguage, outcome)
                         )
 
-                        try {
-                            speechSynthesis.speak(
-                                outcome.translatedText,
-                                targetLanguage.voiceName
-                            )
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            errorMessage = "Ошибка озвучки: ${e.message}"
+                        if (autoSpeakEnabled) {
+                            try {
+                                speechSynthesis.speak(
+                                    outcome.translatedText,
+                                    targetLanguage.voiceName
+                                )
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                errorMessage = "Ошибка озвучки: ${e.message}"
+                            }
                         }
                     }
 
@@ -137,15 +144,17 @@ class TranslatorViewModel(
                             createTurn(sourceLanguage, outcome)
                         )
 
-                        try {
-                            speechSynthesis.speak(
-                                outcome.translatedText,
-                                targetLanguage.voiceName
-                            )
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            errorMessage = "Ошибка озвучки: ${e.message}"
+                        if (autoSpeakEnabled) {
+                            try {
+                                speechSynthesis.speak(
+                                    outcome.translatedText,
+                                    targetLanguage.voiceName
+                                )
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                errorMessage = "Ошибка озвучки: ${e.message}"
+                            }
                         }
                     }
 

@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
         val initialTopLanguage = AppPreferences.loadTopLanguage(this)
         val initialTextScaleIndex = AppPreferences.loadTextScaleIndex(this)
         val initialTopZoneFlipped = AppPreferences.loadTopZoneFlipped(this)
-
+        val initialAutoSpeakEnabled = AppPreferences.loadAutoSpeakEnabled(this)
         val speechRecognition = SpeechRecognitionService(
             speechKey = BuildConfig.AZURE_SPEECH_KEY,
             speechRegion = BuildConfig.AZURE_SPEECH_REGION,
@@ -75,6 +75,8 @@ class MainActivity : ComponentActivity() {
             TranslatorViewModelFactory(speechRecognition, speechSynthesis, textTranslation)
         )[TranslatorViewModel::class.java]
 
+        viewModel.updateAutoSpeakEnabled(initialAutoSpeakEnabled)
+
         setContent {
             LanguageBridgeTheme {
                 TranslatorScreen(
@@ -85,6 +87,14 @@ class MainActivity : ComponentActivity() {
                         AppPreferences.saveTopLanguage(
                             this@MainActivity,
                             language
+                        )
+                    },
+                    onAutoSpeakChanged = { enabled ->
+                        viewModel.updateAutoSpeakEnabled(enabled)
+
+                        AppPreferences.saveAutoSpeakEnabled(
+                            this@MainActivity,
+                            enabled
                         )
                     },
                     initialTextScaleIndex = initialTextScaleIndex,
