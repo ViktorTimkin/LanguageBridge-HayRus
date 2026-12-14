@@ -6,14 +6,9 @@ data class ConversationTurn(
     val armenianTranscription: String? = null
 ) {
     fun textFor(language: Language): String {
-        return if (language == Language.RUSSIAN) {
-            russianText
-        } else {
-            if (armenianTranscription != null) {
-                "$armenianText ($armenianTranscription)"
-            } else {
-                armenianText
-            }
+        return when (language) {
+            Language.RUSSIAN -> russianText
+            Language.ARMENIAN -> armenianText
         }
     }
 }

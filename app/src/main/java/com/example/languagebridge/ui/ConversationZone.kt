@@ -1,5 +1,6 @@
 package com.example.languagebridge.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -46,6 +47,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -62,6 +66,7 @@ fun ConversationZone(
     flipped: Boolean,
     contentFlippedExtra: Boolean = false,
     textScale: Float = 1f,
+    @SuppressLint("ModifierParameter")
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -102,13 +107,36 @@ fun ConversationZone(
                 .then(if (contentFlippedExtra) Modifier.rotate(180f) else Modifier),
         ) {
             items(conversation) { turn ->
+
+                val messageText = buildAnnotatedString {
+                    append(turn.textFor(language))
+
+                    if (language == Language.ARMENIAN) {
+                        turn.armenianTranscription
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { transcription ->
+
+                                append("\n")
+
+                                withStyle(
+                                    style = SpanStyle(
+                                        color = AppColors.TextSecondary,
+                                        fontSize = (14 * textScale).sp
+                                    )
+                                ) {
+                                    append(transcription)
+                                }
+                            }
+                    }
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = turn.textFor(language),
+                        text = messageText,
                         color = AppColors.TextPrimary,
                         fontSize = (16 * textScale).sp,
                         modifier = Modifier
@@ -118,8 +146,7 @@ fun ConversationZone(
                             .combinedClickable(
                                 onClick = {},
                                 onLongClick = {
-                                    val textToCopy =
-                                        if (language == Language.ARMENIAN) turn.armenianText else turn.russianText
+                                    val textToCopy = turn.textFor(language)
                                     val clipboard =
                                         context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                     clipboard.setPrimaryClip(
