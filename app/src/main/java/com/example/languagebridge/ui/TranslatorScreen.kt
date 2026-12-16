@@ -53,6 +53,8 @@ fun TranslatorScreen(
     initialTopZoneFlipped: Boolean,
     onTopZoneFlippedChanged: (Boolean) -> Unit,
     onAutoSpeakChanged: (Boolean) -> Unit,
+    initialTranscriptionEnabled: Boolean,
+    onTranscriptionChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var topLanguage by remember { mutableStateOf(initialTopLanguage) }
@@ -65,7 +67,8 @@ fun TranslatorScreen(
     val canClearChat = viewModel.conversation.isNotEmpty() && !viewModel.isBusy
     var textScaleIndex by remember { mutableStateOf(initialTextScaleIndex) }
     val textScale = AppPreferences.TEXT_SCALES[textScaleIndex]
-
+    var transcriptionEnabled by remember {mutableStateOf(initialTranscriptionEnabled)
+    }
     val topListState = rememberLazyListState()
     val bottomListState = rememberLazyListState()
 
@@ -143,6 +146,7 @@ fun TranslatorScreen(
             contentFlippedExtra = topZoneFlipped,
             textScale = textScale,
             modifier = Modifier.weight(1f),
+            showTranscription = transcriptionEnabled,
         )
 
         Column(
@@ -273,27 +277,21 @@ fun TranslatorScreen(
                                 onTextScaleChanged(textScaleIndex)
                             },
                         )
-                        DropdownMenuItem(
+                        SettingsSwitchItem(
+                            title = "Автоматическая озвучка",
+                            checked = viewModel.autoSpeakEnabled,
                             enabled = !viewModel.isBusy,
-                            text = {
-                                Text(
-                                    text = "Автоматическая озвучка",
-                                    color = if (viewModel.isBusy) {
-                                        AppColors.TextSecondary
-                                    } else {
-                                        AppColors.TextPrimary
-                                    }
-                                )
+                            onCheckedChange = { enabled ->
+                                onAutoSpeakChanged(enabled)
+                                menuExpanded = false
                             },
-                            trailingIcon = {
-                                Switch(
-                                    checked = viewModel.autoSpeakEnabled,
-                                    onCheckedChange = null,
-                                    enabled = !viewModel.isBusy,
-                                )
-                            },
-                            onClick = {
-                                onAutoSpeakChanged(!viewModel.autoSpeakEnabled)
+                        )
+                        SettingsSwitchItem(
+                            title = "Армянская транскрипция",
+                            checked = transcriptionEnabled,
+                            onCheckedChange = { enabled ->
+                                transcriptionEnabled = enabled
+                                onTranscriptionChanged(enabled)
                                 menuExpanded = false
                             },
                         )
@@ -333,6 +331,38 @@ fun TranslatorScreen(
             flipped = false,
             textScale = textScale,
             modifier = Modifier.weight(1f),
+            showTranscription = transcriptionEnabled,
         )
     }
+}
+@Composable
+private fun SettingsSwitchItem(
+    title: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    DropdownMenuItem(
+        enabled = enabled,
+        text = {
+            Text(
+                text = title,
+                color = if (enabled) {
+                    AppColors.TextPrimary
+                } else {
+                    AppColors.TextSecondary
+                }
+            )
+        },
+        trailingIcon = {
+            Switch(
+                checked = checked,
+                enabled = enabled,
+                onCheckedChange = null,
+            )
+        },
+        onClick = {
+            onCheckedChange(!checked)
+        },
+    )
 }

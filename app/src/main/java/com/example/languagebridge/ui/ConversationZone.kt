@@ -66,6 +66,7 @@ fun ConversationZone(
     flipped: Boolean,
     contentFlippedExtra: Boolean = false,
     textScale: Float = 1f,
+    showTranscription: Boolean = true,
     @SuppressLint("ModifierParameter")
     modifier: Modifier = Modifier,
 ) {
@@ -111,7 +112,7 @@ fun ConversationZone(
                 val messageText = buildAnnotatedString {
                     append(turn.textFor(language))
 
-                    if (language == Language.ARMENIAN) {
+                    if (language == Language.ARMENIAN && showTranscription) {
                         turn.armenianTranscription
                             ?.takeIf { it.isNotBlank() }
                             ?.let { transcription ->

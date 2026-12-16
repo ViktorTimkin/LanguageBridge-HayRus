@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
         if (!micPermissionGranted) {
             requestMicPermission.launch(Manifest.permission.RECORD_AUDIO)
         }
-
+        val initialTranscriptionEnabled = AppPreferences.loadTranscriptionEnabled(this)
         val initialTopLanguage = AppPreferences.loadTopLanguage(this)
         val initialTextScaleIndex = AppPreferences.loadTextScaleIndex(this)
         val initialTopZoneFlipped = AppPreferences.loadTopZoneFlipped(this)
@@ -87,6 +87,13 @@ class MainActivity : ComponentActivity() {
                         AppPreferences.saveTopLanguage(
                             this@MainActivity,
                             language
+                        )
+                    },
+                    initialTranscriptionEnabled = initialTranscriptionEnabled,
+                    onTranscriptionChanged = { enabled ->
+                        AppPreferences.saveTranscriptionEnabled(
+                            this@MainActivity,
+                            enabled
                         )
                     },
                     onAutoSpeakChanged = { enabled ->
