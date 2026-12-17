@@ -15,10 +15,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,22 +31,23 @@ import com.example.languagebridge.ui.theme.AppColors
 @Composable
 fun TypedInputRow(
     language: Language,
+    typedText: String,
+    onTextChange: (String) -> Unit,
     isBusy: Boolean,
     onSend: (Language, String) -> Boolean,
     placeholderFlipped: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    var typedText by remember { mutableStateOf("") }
     val canSend = !isBusy && typedText.isNotBlank()
+
     val send: () -> Unit = {
         if (canSend && onSend(language, typedText)) {
-            typedText = ""
+            onTextChange("")
         }
     }
-
     BasicTextField(
         value = typedText,
-        onValueChange = { typedText = it },
+        onValueChange = onTextChange,
         singleLine = true,
         textStyle = TextStyle(color = AppColors.TextPrimary, fontSize = 15.sp),
         cursorBrush = SolidColor(AppColors.AccentBlue),

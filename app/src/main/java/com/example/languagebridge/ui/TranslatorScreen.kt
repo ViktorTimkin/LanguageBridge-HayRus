@@ -42,6 +42,7 @@ import com.example.languagebridge.ui.theme.AppColors
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Switch
+import androidx.compose.runtime.saveable.rememberSaveable
 @Composable
 fun TranslatorScreen(
     viewModel: TranslatorViewModel,
@@ -57,11 +58,12 @@ fun TranslatorScreen(
     onTranscriptionChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var russianDraft by rememberSaveable {mutableStateOf("")}
+    var armenianDraft by rememberSaveable {mutableStateOf("")}
     var topLanguage by remember { mutableStateOf(initialTopLanguage) }
     val bottomLanguage = topLanguage.other()
-
     var topZoneFlipped by remember { mutableStateOf(initialTopZoneFlipped) }
-    var showTyping by remember { mutableStateOf(false) }
+    var showTyping by rememberSaveable { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     val canClearChat = viewModel.conversation.isNotEmpty() && !viewModel.isBusy
@@ -71,6 +73,20 @@ fun TranslatorScreen(
     }
     val topListState = rememberLazyListState()
     val bottomListState = rememberLazyListState()
+
+    fun draftFor(language: Language): String {
+        return when (language) {
+            Language.RUSSIAN -> russianDraft
+            Language.ARMENIAN -> armenianDraft
+        }
+    }
+
+    fun updateDraft(language: Language, text: String) {
+        when (language) {
+            Language.RUSSIAN -> russianDraft = text
+            Language.ARMENIAN -> armenianDraft = text
+        }
+    }
 
     LaunchedEffect(viewModel.conversation.size) {
         val lastIndex = viewModel.conversation.size - 1
@@ -159,11 +175,13 @@ fun TranslatorScreen(
             AnimatedVisibility(visible = showTyping) {
                 TypedInputRow(
                     language = topLanguage,
+                    typedText = draftFor(topLanguage),
+                    onTextChange = { text ->
+                        updateDraft(topLanguage, text)
+                    },
                     isBusy = viewModel.isBusy,
                     placeholderFlipped = !topZoneFlipped,
-                    onSend = { lang, text ->
-                        viewModel.translateTyped(lang, text)
-                    },
+                    onSend = viewModel::translateTyped,
                 )
             }
 
@@ -302,10 +320,12 @@ fun TranslatorScreen(
             AnimatedVisibility(visible = showTyping) {
                 TypedInputRow(
                     language = bottomLanguage,
-                    isBusy = viewModel.isBusy,
-                    onSend = { lang, text ->
-                        viewModel.translateTyped(lang, text)
+                    typedText = draftFor(bottomLanguage),
+                    onTextChange = { text ->
+                        updateDraft(bottomLanguage, text)
                     },
+                    isBusy = viewModel.isBusy,
+                    onSend = viewModel::translateTyped,
                 )
             }
             viewModel.errorMessage?.let {
