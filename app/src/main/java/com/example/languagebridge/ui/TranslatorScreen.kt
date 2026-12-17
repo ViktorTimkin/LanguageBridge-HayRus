@@ -43,6 +43,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.saveable.rememberSaveable
+
 @Composable
 fun TranslatorScreen(
     viewModel: TranslatorViewModel,
@@ -58,8 +59,8 @@ fun TranslatorScreen(
     onTranscriptionChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var russianDraft by rememberSaveable {mutableStateOf("")}
-    var armenianDraft by rememberSaveable {mutableStateOf("")}
+    var russianDraft by rememberSaveable { mutableStateOf("") }
+    var armenianDraft by rememberSaveable { mutableStateOf("") }
     var topLanguage by remember { mutableStateOf(initialTopLanguage) }
     val bottomLanguage = topLanguage.other()
     var topZoneFlipped by remember { mutableStateOf(initialTopZoneFlipped) }
@@ -69,7 +70,8 @@ fun TranslatorScreen(
     val canClearChat = viewModel.conversation.isNotEmpty() && !viewModel.isBusy
     var textScaleIndex by remember { mutableStateOf(initialTextScaleIndex) }
     val textScale = AppPreferences.TEXT_SCALES[textScaleIndex]
-    var transcriptionEnabled by remember {mutableStateOf(initialTranscriptionEnabled)
+    var transcriptionEnabled by remember {
+        mutableStateOf(initialTranscriptionEnabled)
     }
     val topListState = rememberLazyListState()
     val bottomListState = rememberLazyListState()
@@ -355,6 +357,7 @@ fun TranslatorScreen(
         )
     }
 }
+
 @Composable
 private fun SettingsSwitchItem(
     title: String,
