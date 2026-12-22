@@ -43,6 +43,8 @@ fun TranslatorScreen(
     initialTranscriptionEnabled: Boolean,
     onTranscriptionChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    initialRussianTranscriptionEnabled: Boolean,
+    onRussianTranscriptionChanged: (Boolean) -> Unit
 ) {
     val drafts = rememberConversationDrafts()
 
@@ -71,6 +73,10 @@ fun TranslatorScreen(
 
     var transcriptionEnabled by remember {
         mutableStateOf(initialTranscriptionEnabled)
+    }
+
+    var russianTranscriptionEnabled by remember {
+        mutableStateOf(initialRussianTranscriptionEnabled)
     }
 
     val textScale = AppPreferences.TEXT_SCALES[textScaleIndex]
@@ -125,7 +131,10 @@ fun TranslatorScreen(
             flipped = true,
             contentFlippedExtra = topZoneFlipped,
             textScale = textScale,
-            showTranscription = transcriptionEnabled,
+            showTranscription = when (topLanguage) {
+                Language.ARMENIAN -> transcriptionEnabled
+                Language.RUSSIAN -> russianTranscriptionEnabled
+            },
             modifier = Modifier.weight(1f),
         )
 
@@ -186,6 +195,12 @@ fun TranslatorScreen(
                             transcriptionEnabled = enabled
                             onTranscriptionChanged(enabled)
                         },
+
+                        russianTranscriptionEnabled = russianTranscriptionEnabled,
+                        onRussianTranscriptionChanged = { enabled ->
+                            russianTranscriptionEnabled = enabled
+                            onRussianTranscriptionChanged(enabled)
+                        },
                     )
                 },
             )
@@ -228,7 +243,10 @@ fun TranslatorScreen(
             },
             flipped = false,
             textScale = textScale,
-            showTranscription = transcriptionEnabled,
+            showTranscription = when (bottomLanguage) {
+                Language.ARMENIAN -> transcriptionEnabled
+                Language.RUSSIAN -> russianTranscriptionEnabled
+            },
             modifier = Modifier.weight(1f),
         )
     }

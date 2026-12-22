@@ -30,6 +30,8 @@ fun TranslatorSettingsMenu(
     onClearChat: () -> Unit,
     onTextScaleChange: () -> Unit,
     onAutoSpeakChanged: (Boolean) -> Unit,
+    russianTranscriptionEnabled: Boolean,
+    onRussianTranscriptionChanged: (Boolean) -> Unit,
     onTranscriptionChanged: (Boolean) -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -106,6 +108,15 @@ fun TranslatorSettingsMenu(
                 checked = transcriptionEnabled,
                 onCheckedChange = { enabled ->
                     onTranscriptionChanged(enabled)
+                    menuExpanded = false
+                },
+            )
+
+            SettingsSwitchItem(
+                title = "Русская транскрипция",
+                checked = russianTranscriptionEnabled,
+                onCheckedChange = { enabled ->
+                    onRussianTranscriptionChanged(enabled)
                     menuExpanded = false
                 },
             )

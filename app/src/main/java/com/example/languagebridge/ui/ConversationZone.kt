@@ -112,8 +112,8 @@ fun ConversationZone(
                 val messageText = buildAnnotatedString {
                     append(turn.textFor(language))
 
-                    if (language == Language.ARMENIAN && showTranscription) {
-                        turn.armenianTranscription
+                    if (showTranscription) {
+                        turn.transcriptionFor(language)
                             ?.takeIf { it.isNotBlank() }
                             ?.let { transcription ->
 

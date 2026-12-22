@@ -59,6 +59,8 @@ class MainActivity : ComponentActivity() {
         val initialTextScaleIndex = AppPreferences.loadTextScaleIndex(this)
         val initialTopZoneFlipped = AppPreferences.loadTopZoneFlipped(this)
         val initialAutoSpeakEnabled = AppPreferences.loadAutoSpeakEnabled(this)
+        val initialRussianTranscriptionEnabled =
+            AppPreferences.loadRussianTranscriptionEnabled(this)
         val speechRecognition = SpeechRecognitionService(
             speechKey = BuildConfig.AZURE_SPEECH_KEY,
             speechRegion = BuildConfig.AZURE_SPEECH_REGION,
@@ -116,6 +118,15 @@ class MainActivity : ComponentActivity() {
                         AppPreferences.saveTopZoneFlipped(
                             this@MainActivity,
                             flipped
+                        )
+                    },
+                    initialRussianTranscriptionEnabled =
+                        initialRussianTranscriptionEnabled,
+
+                    onRussianTranscriptionChanged = { enabled ->
+                        AppPreferences.saveRussianTranscriptionEnabled(
+                            this@MainActivity,
+                            enabled
                         )
                     }
                 )
