@@ -119,7 +119,7 @@ fun TranslatorScreen(
             conversation = viewModel.conversation,
             listState = topListState,
             hasMicPermission = hasMicPermission,
-            isBusy = viewModel.isBusy,
+            state = viewModel.state,
             onPressStart = viewModel::startListening,
             onPressEnd = viewModel::stopListening,
             onSpeakNormal = { turn ->
@@ -232,7 +232,7 @@ fun TranslatorScreen(
             conversation = viewModel.conversation,
             listState = bottomListState,
             hasMicPermission = hasMicPermission,
-            isBusy = viewModel.isBusy,
+            state = viewModel.state,
             onPressStart = viewModel::startListening,
             onPressEnd = viewModel::stopListening,
             onSpeakNormal = { turn ->

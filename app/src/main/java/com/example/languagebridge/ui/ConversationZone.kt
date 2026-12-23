@@ -58,7 +58,7 @@ fun ConversationZone(
     conversation: List<ConversationTurn>,
     listState: LazyListState,
     hasMicPermission: Boolean,
-    isBusy: Boolean,
+    state: TranslatorState,
     onPressStart: (Language) -> Boolean,
     onPressEnd: (Language) -> Unit,
     onSpeakNormal: (ConversationTurn) -> Unit,
@@ -73,7 +73,7 @@ fun ConversationZone(
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
     val isPressed by interactionSource.collectIsPressedAsState()
-
+    val isBusy = state != TranslatorState.IDLE
     var isRecordingSession by remember { mutableStateOf(value = false) }
 
     val playbackTint = if (isBusy) {
@@ -225,8 +225,23 @@ fun ConversationZone(
             Text(
                 text = when {
                     !hasMicPermission -> "Нет разрешения на микрофон"
-                    isPressed && isRecordingSession -> "Слушаю..."
-                    isBusy -> "Обработка..."
+
+                    state == TranslatorState.STARTING ->
+                        "Подключение..."
+
+                    state == TranslatorState.LISTENING ->
+                        if (isRecordingSession) {
+                            "Слушаю..."
+                        } else {
+                            "Микрофон занят"
+                        }
+
+                    state == TranslatorState.TRANSLATING ->
+                        "Перевод..."
+
+                    state == TranslatorState.SPEAKING ->
+                        "Озвучка..."
+
                     else -> language.holdToSpeakPrompt
                 },
                 color = AppColors.TextPrimary,

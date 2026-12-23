@@ -25,14 +25,18 @@ class TranslatorViewModel(
 
     val conversation = mutableStateListOf<ConversationTurn>()
 
-    var isBusy by mutableStateOf(false)
+    var state by mutableStateOf(TranslatorState.IDLE)
         private set
+
+    val isBusy: Boolean
+        get() = state != TranslatorState.IDLE
 
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
     var autoSpeakEnabled by mutableStateOf(true)
         private set
+
     private var startJob: Job? = null
     private var activeLanguage: Language? = null
 
@@ -51,7 +55,7 @@ class TranslatorViewModel(
         if (isBusy) return false
 
         errorMessage = null
-        isBusy = true
+        state = TranslatorState.STARTING
         activeLanguage = sourceLanguage
 
         startJob = viewModelScope.launch {
@@ -60,6 +64,11 @@ class TranslatorViewModel(
                     sourceLang = sourceLanguage.speechLocale,
                     targetLangShort = sourceLanguage.other().translationCode,
                 )
+
+                if (activeLanguage == sourceLanguage) {
+                    state = TranslatorState.LISTENING
+                }
+
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -67,10 +76,11 @@ class TranslatorViewModel(
 
                 if (activeLanguage == sourceLanguage) {
                     activeLanguage = null
-                    isBusy = false
+                    state = TranslatorState.IDLE
                 }
             }
         }
+
         return true
     }
 
@@ -78,6 +88,7 @@ class TranslatorViewModel(
         if (activeLanguage != sourceLanguage) return
 
         activeLanguage = null
+        state = TranslatorState.TRANSLATING
 
         viewModelScope.launch {
             try {
@@ -94,16 +105,19 @@ class TranslatorViewModel(
                 errorMessage = "Ошибка обработки речи: ${e.message}"
             } finally {
                 startJob = null
-                isBusy = false
+                state = TranslatorState.IDLE
             }
         }
     }
 
-    fun translateTyped(sourceLanguage: Language, text: String): Boolean {
+    fun translateTyped(
+        sourceLanguage: Language,
+        text: String
+    ): Boolean {
         if (text.isBlank() || isBusy) return false
 
         errorMessage = null
-        isBusy = true
+        state = TranslatorState.TRANSLATING
 
         viewModelScope.launch {
             try {
@@ -120,7 +134,7 @@ class TranslatorViewModel(
             } catch (e: Exception) {
                 errorMessage = "Ошибка перевода: ${e.message}"
             } finally {
-                isBusy = false
+                state = TranslatorState.IDLE
             }
         }
 
@@ -134,16 +148,12 @@ class TranslatorViewModel(
     ) {
         if (isBusy) return
 
-        val text = if (language == Language.ARMENIAN) {
-            turn.armenianText
-        } else {
-            turn.russianText
-        }
+        val text = turn.textFor(language)
 
         if (text.isBlank()) return
 
         errorMessage = null
-        isBusy = true
+        state = TranslatorState.SPEAKING
 
         viewModelScope.launch {
             try {
@@ -164,7 +174,7 @@ class TranslatorViewModel(
             } catch (e: Exception) {
                 errorMessage = "Ошибка озвучки: ${e.message}"
             } finally {
-                isBusy = false
+                state = TranslatorState.IDLE
             }
         }
     }
@@ -173,6 +183,7 @@ class TranslatorViewModel(
         sourceLanguage: Language,
         outcome: TranslationOutcome.Success
     ): ConversationTurn {
+
         val russianText =
             if (sourceLanguage == Language.RUSSIAN) {
                 outcome.recognizedText
@@ -205,7 +216,11 @@ class TranslatorViewModel(
                     createTurn(sourceLanguage, outcome)
                 )
 
-                if (autoSpeakEnabled && outcome.translatedText.isNotBlank()) {
+                if (autoSpeakEnabled &&
+                    outcome.translatedText.isNotBlank()
+                ) {
+                    state = TranslatorState.SPEAKING
+
                     try {
                         speechSynthesis.speak(
                             outcome.translatedText,
