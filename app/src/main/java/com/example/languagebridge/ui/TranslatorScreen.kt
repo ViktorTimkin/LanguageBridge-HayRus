@@ -136,6 +136,9 @@ fun TranslatorScreen(
                 Language.RUSSIAN -> russianTranscriptionEnabled
             },
             modifier = Modifier.weight(1f),
+            liveSpeechText = viewModel.liveSpeech
+                ?.takeIf { it.language == topLanguage }
+                ?.text.orEmpty(),
         )
 
         Column(
@@ -248,6 +251,9 @@ fun TranslatorScreen(
                 Language.RUSSIAN -> russianTranscriptionEnabled
             },
             modifier = Modifier.weight(1f),
+            liveSpeechText = viewModel.liveSpeech
+                ?.takeIf { it.language == bottomLanguage }
+                ?.text.orEmpty(),
         )
     }
 }

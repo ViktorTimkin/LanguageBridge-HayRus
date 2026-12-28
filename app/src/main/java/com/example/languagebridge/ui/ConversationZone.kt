@@ -67,6 +67,7 @@ fun ConversationZone(
     contentFlippedExtra: Boolean = false,
     textScale: Float = 1f,
     showTranscription: Boolean = true,
+    liveSpeechText: String = "",
     @SuppressLint("ModifierParameter")
     modifier: Modifier = Modifier,
 ) {
@@ -107,6 +108,7 @@ fun ConversationZone(
                 .padding(12.dp)
                 .then(if (contentFlippedExtra) Modifier.rotate(180f) else Modifier),
         ) {
+
             items(conversation) { turn ->
 
                 val messageText = buildAnnotatedString {
@@ -204,7 +206,27 @@ fun ConversationZone(
                 }
             }
         }
-
+        if (liveSpeechText.isNotBlank()) {
+            Text(
+                text = liveSpeechText,
+                color = AppColors.TextSecondary,
+                fontSize = (14 * textScale).sp,
+                maxLines = 4,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+                    .then(
+                        if (contentFlippedExtra) {
+                            Modifier.rotate(180f)
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(AppColors.BubbleBackground)
+                    .padding(12.dp),
+            )
+        }
         Button(
             onClick = {},
             enabled = hasMicPermission &&

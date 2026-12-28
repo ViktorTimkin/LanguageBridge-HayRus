@@ -1,4 +1,3 @@
-
 package com.example.languagebridge.data.speech
 
 import com.example.languagebridge.data.TranslationOutcome
@@ -26,7 +25,8 @@ class SpeechRecognitionService(
 
     suspend fun startListening(
         sourceLang: String,
-        targetLangShort: String
+        targetLangShort: String,
+        onPartialText: (String) -> Unit = {}
     ) = withContext(Dispatchers.IO) {
         check(recognizer == null) {
             "Распознавание уже запущено"
@@ -61,6 +61,21 @@ class SpeechRecognitionService(
             }
 
             try {
+                newRecognizer.recognizing.addEventListener { _, event ->
+                    val partialText = event.result.text.trim()
+
+                    synchronized(resultLock) {
+                        val fullText = listOf(
+                            recognizedBuilder.toString(),
+                            partialText
+                        )
+                            .filter { it.isNotBlank() }
+                            .joinToString(" ")
+
+                        onPartialText(fullText)
+                    }
+                }
+
                 newRecognizer.recognized.addEventListener { _, event ->
                     if (event.result.reason == ResultReason.TranslatedSpeech) {
                         val text = event.result.text
@@ -81,6 +96,8 @@ class SpeechRecognitionService(
                                 }
                                 translatedBuilder.append(translated)
                             }
+
+                            onPartialText(recognizedBuilder.toString())
                         }
                     }
                 }

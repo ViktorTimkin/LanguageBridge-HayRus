@@ -17,12 +17,20 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
+data class LiveSpeech(
+    val language: Language,
+    val text: String
+)
 class TranslatorViewModel(
     private val speechRecognition: SpeechRecognitionService,
     private val speechSynthesis: SpeechSynthesisService,
     private val textTranslation: TextTranslationService,
-) : ViewModel() {
 
+) : ViewModel() {
+    var liveSpeech by mutableStateOf<LiveSpeech?>(null)
+        private set
+
+    private var recognitionSessionId = 0L
     val conversation = mutableStateListOf<ConversationTurn>()
 
     var state by mutableStateOf(TranslatorState.IDLE)
@@ -55,14 +63,32 @@ class TranslatorViewModel(
         if (isBusy) return false
 
         errorMessage = null
+        liveSpeech = null
         state = TranslatorState.STARTING
         activeLanguage = sourceLanguage
+
+        val sessionId = ++recognitionSessionId
 
         startJob = viewModelScope.launch {
             try {
                 speechRecognition.startListening(
                     sourceLang = sourceLanguage.speechLocale,
-                    targetLangShort = sourceLanguage.other().translationCode,
+                    targetLangShort =
+                        sourceLanguage.other().translationCode,
+
+                    onPartialText = { text ->
+                        viewModelScope.launch {
+                            if (
+                                sessionId == recognitionSessionId &&
+                                activeLanguage == sourceLanguage
+                            ) {
+                                liveSpeech = LiveSpeech(
+                                    language = sourceLanguage,
+                                    text = text
+                                )
+                            }
+                        }
+                    },
                 )
 
                 if (activeLanguage == sourceLanguage) {
@@ -76,6 +102,7 @@ class TranslatorViewModel(
 
                 if (activeLanguage == sourceLanguage) {
                     activeLanguage = null
+                    liveSpeech = null
                     state = TranslatorState.IDLE
                 }
             }
@@ -97,6 +124,7 @@ class TranslatorViewModel(
                 val outcome = speechRecognition.stopListening()
                     ?: return@launch
 
+                liveSpeech = null
                 handleTranslationOutcome(sourceLanguage, outcome)
 
             } catch (e: CancellationException) {
@@ -104,6 +132,7 @@ class TranslatorViewModel(
             } catch (e: Exception) {
                 errorMessage = "Ошибка обработки речи: ${e.message}"
             } finally {
+                liveSpeech = null
                 startJob = null
                 state = TranslatorState.IDLE
             }
