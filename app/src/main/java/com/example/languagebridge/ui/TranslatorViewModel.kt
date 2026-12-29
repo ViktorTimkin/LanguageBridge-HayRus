@@ -16,7 +16,7 @@ import com.example.languagebridge.data.translation.TextTranslationService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-
+import com.example.languagebridge.data.ConversationHistoryStore
 data class LiveSpeech(
     val language: Language,
     val text: String
@@ -25,13 +25,17 @@ class TranslatorViewModel(
     private val speechRecognition: SpeechRecognitionService,
     private val speechSynthesis: SpeechSynthesisService,
     private val textTranslation: TextTranslationService,
-
+    private val historyStore: ConversationHistoryStore,
 ) : ViewModel() {
+
+    val conversation = mutableStateListOf<ConversationTurn>().apply {
+        addAll(historyStore.load())
+    }
+
     var liveSpeech by mutableStateOf<LiveSpeech?>(null)
         private set
 
     private var recognitionSessionId = 0L
-    val conversation = mutableStateListOf<ConversationTurn>()
 
     var state by mutableStateOf(TranslatorState.IDLE)
         private set
@@ -52,6 +56,7 @@ class TranslatorViewModel(
         if (isBusy) return
 
         conversation.clear()
+        historyStore.clear()
         errorMessage = null
     }
 
@@ -244,6 +249,8 @@ class TranslatorViewModel(
                 conversation.add(
                     createTurn(sourceLanguage, outcome)
                 )
+
+                historyStore.save(conversation)
 
                 if (autoSpeakEnabled &&
                     outcome.translatedText.isNotBlank()

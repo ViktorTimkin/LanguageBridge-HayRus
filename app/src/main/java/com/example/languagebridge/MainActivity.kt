@@ -30,7 +30,7 @@ import com.example.languagebridge.ui.TranslatorViewModelFactory
 import com.example.languagebridge.ui.components.UpdateDialog
 import com.example.languagebridge.ui.theme.LanguageBridgeTheme
 import kotlinx.coroutines.launch
-
+import com.example.languagebridge.data.ConversationHistoryStore
 class MainActivity : ComponentActivity() {
 
     private var micPermissionGranted by mutableStateOf(value = false)
@@ -74,7 +74,12 @@ class MainActivity : ComponentActivity() {
         )
         val viewModel = ViewModelProvider(
             this,
-            TranslatorViewModelFactory(speechRecognition, speechSynthesis, textTranslation)
+            TranslatorViewModelFactory(
+                speechRecognition = speechRecognition,
+                speechSynthesis = speechSynthesis,
+                textTranslation = textTranslation,
+                historyStore = ConversationHistoryStore(applicationContext)
+            )
         )[TranslatorViewModel::class.java]
 
         viewModel.updateAutoSpeakEnabled(initialAutoSpeakEnabled)
