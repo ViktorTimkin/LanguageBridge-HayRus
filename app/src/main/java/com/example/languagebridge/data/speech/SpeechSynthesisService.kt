@@ -1,6 +1,6 @@
-
 package com.example.languagebridge.data.speech
 
+import com.microsoft.cognitiveservices.speech.ResultReason
 import com.microsoft.cognitiveservices.speech.SpeechConfig
 import com.microsoft.cognitiveservices.speech.SpeechSynthesizer
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
@@ -35,34 +35,21 @@ class SpeechSynthesisService(
 
         try {
             withContext(Dispatchers.IO) {
-                val config = SpeechConfig.fromSubscription(
-                    speechKey,
-                    speechRegion
-                )
-
-                var audioConfig: AudioConfig? = null
-                var synthesizer: SpeechSynthesizer? = null
-
-                try {
+                SpeechConfig.fromSubscription(speechKey, speechRegion).use { config ->
                     config.speechSynthesisVoiceName = voiceName
-
-                    audioConfig = AudioConfig.fromDefaultSpeakerOutput()
-                    synthesizer = SpeechSynthesizer(config, audioConfig)
-
-                    if (languageCode == null) {
-                        synthesizer.SpeakTextAsync(text).get()
-                    } else {
-                        val ssml = buildSlowSsml(
-                            text,
-                            voiceName,
-                            languageCode
-                        )
-                        synthesizer.SpeakSsmlAsync(ssml).get()
+                    AudioConfig.fromDefaultSpeakerOutput().use { audio ->
+                        SpeechSynthesizer(config, audio).use { synthesizer ->
+                            val request = if (languageCode == null) {
+                                synthesizer.SpeakTextAsync(text)
+                            } else {
+                                val ssml = buildSlowSsml(text, voiceName, languageCode)
+                                synthesizer.SpeakSsmlAsync(ssml)
+                            }
+                            request.get().use { result ->
+                                check(result.reason == ResultReason.SynthesizingAudioCompleted)
+                            }
+                        }
                     }
-                } finally {
-                    synthesizer?.close()
-                    audioConfig?.close()
-                    config.close()
                 }
             }
         } finally {

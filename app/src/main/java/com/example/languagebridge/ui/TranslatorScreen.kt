@@ -1,9 +1,5 @@
 package com.example.languagebridge.ui
 
-import androidx.compose.ui.res.stringArrayResource
-import androidx.compose.ui.res.stringResource
-import com.example.languagebridge.R
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -23,20 +19,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.languagebridge.R
 import com.example.languagebridge.data.AppPreferences
 import com.example.languagebridge.data.Language
 import com.example.languagebridge.ui.components.ClearChatDialog
 import com.example.languagebridge.ui.components.TranslatorControlPanel
 import com.example.languagebridge.ui.components.TranslatorSettingsMenu
-import com.example.languagebridge.ui.state.rememberConversationDrafts
 import com.example.languagebridge.ui.theme.AppColors
+import kotlinx.coroutines.launch
 
 @Composable
 fun TranslatorScreen(
     viewModel: TranslatorViewModel,
     hasMicPermission: Boolean,
+    onRequestMicPermission: () -> Unit,
     initialTopLanguage: Language,
     onTopLanguageChanged: (Language) -> Unit,
     initialTextScaleIndex: Int,
@@ -50,7 +50,7 @@ fun TranslatorScreen(
     initialRussianTranscriptionEnabled: Boolean,
     onRussianTranscriptionChanged: (Boolean) -> Unit
 ) {
-    val drafts = rememberConversationDrafts()
+    val drafts = viewModel.drafts
 
     var selectedTopLanguage by remember {
         mutableStateOf(initialTopLanguage)
@@ -94,8 +94,8 @@ fun TranslatorScreen(
         val lastIndex = viewModel.conversation.size - 1
 
         if (lastIndex >= 0) {
-            topListState.animateScrollToItem(lastIndex)
-            bottomListState.animateScrollToItem(lastIndex)
+            launch { topListState.animateScrollToItem(lastIndex) }
+            launch { bottomListState.animateScrollToItem(lastIndex) }
         }
     }
 
@@ -123,6 +123,7 @@ fun TranslatorScreen(
             conversation = viewModel.conversation,
             listState = topListState,
             hasMicPermission = hasMicPermission,
+            onRequestMicPermission = onRequestMicPermission,
             state = viewModel.state,
             onPressStart = viewModel::startListening,
             onPressEnd = viewModel::stopListening,
@@ -239,6 +240,7 @@ fun TranslatorScreen(
             conversation = viewModel.conversation,
             listState = bottomListState,
             hasMicPermission = hasMicPermission,
+            onRequestMicPermission = onRequestMicPermission,
             state = viewModel.state,
             onPressStart = viewModel::startListening,
             onPressEnd = viewModel::stopListening,

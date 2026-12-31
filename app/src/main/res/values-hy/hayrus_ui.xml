@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu">Ընտրացանկ</string>
+    <string name="clear_chat">Մաքրել զրույցը</string>
+    <string name="clear_title">Մաքրե՞լ զրույցը</string>
+    <string name="clear_message">Այս զրույցի բոլոր հաղորդագրությունները կջնջվեն սարքից։</string>
+    <string name="clear_confirm">Մաքրել</string>
+    <string name="cancel">Չեղարկել</string>
+    <string name="text_size">Տեքստի չափը՝ %1$s</string>
+    <string name="auto_speak">Ավտոմատ ընթերցում</string>
+    <string name="hy_transcription">Հայերենը ռուսերեն տառերով</string>
+    <string name="ru_transcription">Ռուսերենը հայերեն տառերով</string>
+    <string name="swap_sides">⇅ Փոխել կողմերը</string>
+    <string name="flip_top">↻ Վերին զրույց</string>
+    <string name="typing">Ցույց տալ կամ թաքցնել մուտքագրման դաշտերը</string>
+    <string name="copied">Պատճենված է</string>
+    <string name="play_normal">Կրկնել սովորական արագությամբ</string>
+    <string name="play_slow">Կրկնել դանդաղ</string>
+    <string name="cannot_open">Չհաջողվեց բացել համակարգի պատուհանը։</string>
+    <string name="no_mic">Սեղմեք՝ խոսափողին հասանելիություն տալու համար</string>
+    <string name="connecting">Միացում…</string>
+    <string name="listening">Լսում եմ…</string>
+    <string name="mic_busy">Միկրոֆոնը զբաղված է</string>
+    <string name="translating">Թարգմանում եմ…</string>
+    <string name="speaking">Ընթերցում եմ…</string>
+    <string name="update_title">Հասանելի է %1$s տարբերակը</string>
+    <string name="update_default">Հասանելի է HayRus-ի թարմացումը։</string>
+    <string name="downloading">Ներբեռնում՝ %1$d%%</string>
+    <string name="update">Թարմացնել</string>
+    <string name="later">Ավելի ուշ</string>
+    <string name="allow_install">Թույլատրեք HayRus-ին տեղադրել հավելվածներ և կրկին սեղմեք «Թարմացնել»։</string>
+    <string name="download_failed">Չհաջողվեց ներբեռնել թարմացումը։</string>
+    <string name="install_failed">Չհաջողվեց տեղադրել թարմացումը։</string>
+    <string name="error_start">Չհաջողվեց միացնել միկրոֆոնը։ Ստուգեք թույլտվությունն ու ինտերնետ կապը։</string>
+    <string name="error_speech">Չհաջողվեց մշակել խոսքը։ Կրկին փորձեք։</string>
+    <string name="error_translate">Չհաջողվեց թարգմանել տեքստը։ Կրկին փորձեք։</string>
+    <string name="error_speak">Չհաջողվեց բարձրաձայն կարդալ տեքստը։</string>
+    <string name="error_azure">Խոսքի ճանաչման սխալ։ Ստուգեք ինտերնետ կապը և կրկին փորձեք։</string>
+    <string name="error_no_speech">Խոսքը չճանաչվեց։ Կրկին փորձեք։</string>
+    <string name="error_stop">Չհաջողվեց ավարտել խոսքի ճանաչումը։</string>
+    <string name="error_timeout">Սերվերը ժամանակին չպատասխանեց։ Կրկին փորձեք։</string>
+    <string name="error_connection">Չհաջողվեց միանալ սերվերին։ Ստուգեք ինտերնետ կապը։</string>
+    <string name="error_limit">Ծառայությունը ժամանակավորապես սահմանափակել է հարցումների քանակը։ Կրկին փորձեք ավելի ուշ։</string>
+    <string-array name="text_scale_labels">
+        <item>Սովորական</item>
+        <item>Մեծ</item>
+        <item>Շատ մեծ</item>
+    </string-array>
+</resources>

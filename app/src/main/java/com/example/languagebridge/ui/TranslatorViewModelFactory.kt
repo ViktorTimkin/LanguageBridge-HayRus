@@ -2,6 +2,8 @@ package com.example.languagebridge.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.languagebridge.data.ConversationHistoryStore
 import com.example.languagebridge.data.speech.SpeechRecognitionService
 import com.example.languagebridge.data.speech.SpeechSynthesisService
@@ -15,12 +17,14 @@ class TranslatorViewModelFactory(
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+        require(modelClass == TranslatorViewModel::class.java)
         return TranslatorViewModel(
             speechRecognition,
             speechSynthesis,
             textTranslation,
-            historyStore
+            historyStore,
+            extras.createSavedStateHandle(),
         ) as T
     }
 }

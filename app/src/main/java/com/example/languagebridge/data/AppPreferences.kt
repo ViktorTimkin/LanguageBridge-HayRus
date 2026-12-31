@@ -9,11 +9,11 @@ object AppPreferences {
     private const val KEY_TEXT_SCALE = "text_scale_index"
     private const val KEY_TOP_ZONE_FLIPPED = "top_zone_flipped"
     val TEXT_SCALES = listOf(1.0f, 1.3f, 1.6f)
-    val TEXT_SCALE_LABELS = listOf("Обычный", "Крупный", "Очень крупный")
 
     private const val KEY_TRANSCRIPTION_ENABLED = "transcription_enabled"
     private const val KEY_RUSSIAN_TRANSCRIPTION_ENABLED = "russian_transcription_enabled"
     private const val KEY_AUTO_SPEAK_ENABLED = "auto_speak_enabled"
+
     fun saveTopLanguage(context: Context, language: Language) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit {

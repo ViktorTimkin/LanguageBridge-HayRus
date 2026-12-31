@@ -1,7 +1,6 @@
 package com.example.languagebridge.data.speech
 
 import com.example.languagebridge.R
-
 import com.example.languagebridge.data.TranslationOutcome
 import com.microsoft.cognitiveservices.speech.CancellationReason
 import com.microsoft.cognitiveservices.speech.PropertyId
@@ -9,6 +8,10 @@ import com.microsoft.cognitiveservices.speech.ResultReason
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import com.microsoft.cognitiveservices.speech.translation.SpeechTranslationConfig
 import com.microsoft.cognitiveservices.speech.translation.TranslationRecognizer
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -16,157 +19,101 @@ class SpeechRecognitionService(
     private val speechKey: String,
     private val speechRegion: String,
 ) {
-    private var recognizer: TranslationRecognizer? = null
-    private var activeConfig: SpeechTranslationConfig? = null
-
-    private val recognizedBuilder = StringBuilder()
-    private val translatedBuilder = StringBuilder()
-
-    private val resultLock = Any()
-    private var recognitionError: Int? = null
-
-    suspend fun startListening(
+    suspend fun recognize(
         sourceLang: String,
         targetLangShort: String,
-        onPartialText: (String) -> Unit = {}
-    ) = withContext(Dispatchers.IO) {
-        check(recognizer == null) {
-            "Распознавание уже запущено"
-        }
-
-        synchronized(resultLock) {
-            recognizedBuilder.clear()
-            translatedBuilder.clear()
-            recognitionError = null
-        }
-
-        val config = SpeechTranslationConfig.fromSubscription(
-            speechKey,
-            speechRegion
-        )
+        released: CompletableDeferred<Unit>,
+        onStarted: () -> Unit,
+        onPartialText: (String) -> Unit,
+    ): TranslationOutcome = withContext(Dispatchers.IO) {
+        val result = RecognitionBuffer()
+        var started = false
 
         try {
-            config.speechRecognitionLanguage = sourceLang
-            config.addTargetLanguage(targetLangShort)
+            SpeechTranslationConfig.fromSubscription(speechKey, speechRegion).use { config ->
+                config.speechRecognitionLanguage = sourceLang
+                config.addTargetLanguage(targetLangShort)
+                config.setProperty(PropertyId.Speech_SegmentationSilenceTimeoutMs, "700")
 
-            config.setProperty(
-                PropertyId.Speech_SegmentationSilenceTimeoutMs,
-                "700"
-            )
-
-            val audioConfig = AudioConfig.fromDefaultMicrophoneInput()
-
-            val newRecognizer = try {
-                TranslationRecognizer(config, audioConfig)
-            } finally {
-                audioConfig.close()
-            }
-
-            try {
-                newRecognizer.recognizing.addEventListener { _, event ->
-                    val partialText = event.result.text.trim()
-
-                    synchronized(resultLock) {
-                        val fullText = listOf(
-                            recognizedBuilder.toString(),
-                            partialText
-                        )
-                            .filter { it.isNotBlank() }
-                            .joinToString(" ")
-
-                        onPartialText(fullText)
-                    }
-                }
-
-                newRecognizer.recognized.addEventListener { _, event ->
-                    if (event.result.reason == ResultReason.TranslatedSpeech) {
-                        val text = event.result.text
-                        val translated =
-                            event.result.translations[targetLangShort] ?: ""
-
-                        synchronized(resultLock) {
-                            if (text.isNotBlank()) {
-                                if (recognizedBuilder.isNotEmpty()) {
-                                    recognizedBuilder.append(" ")
-                                }
-                                recognizedBuilder.append(text)
-                            }
-
-                            if (translated.isNotBlank()) {
-                                if (translatedBuilder.isNotEmpty()) {
-                                    translatedBuilder.append(" ")
-                                }
-                                translatedBuilder.append(translated)
-                            }
-
-                            onPartialText(recognizedBuilder.toString())
+                AudioConfig.fromDefaultMicrophoneInput().use { audio ->
+                    TranslationRecognizer(config, audio).use { recognizer ->
+                        recognizer.recognizing.addEventListener { _, event ->
+                            onPartialText(result.preview(event.result.text))
                         }
-                    }
-                }
-
-                newRecognizer.canceled.addEventListener { _, event ->
-                    if (event.reason == CancellationReason.Error) {
-                        synchronized(resultLock) {
-                            recognitionError = R.string.error_azure
+                        recognizer.recognized.addEventListener { _, event ->
+                            val segment = event.result
+                            if (segment.reason == ResultReason.TranslatedSpeech) {
+                                onPartialText(
+                                    result.append(
+                                        segment.text,
+                                        segment.translations[targetLangShort].orEmpty()
+                                    )
+                                )
+                            }
                         }
+                        recognizer.canceled.addEventListener { _, event ->
+                            if (event.reason == CancellationReason.Error) {
+                                result.fail()
+                                released.complete(Unit)
+                            }
+                        }
+
+                        recognizer.startContinuousRecognitionAsync().get(20, TimeUnit.SECONDS)
+                        started = true
+                        onStarted()
+                        // A quick release during startup must also stop this session.
+                        released.await()
+                        recognizer.stopContinuousRecognitionAsync().get(20, TimeUnit.SECONDS)
+                        result.outcome()
                     }
                 }
-
-                recognizer = newRecognizer
-                activeConfig = config
-
-                newRecognizer.startContinuousRecognitionAsync().get()
-            } catch (e: Exception) {
-                recognizer = null
-                activeConfig = null
-                newRecognizer.close()
-                throw e
             }
-        } catch (e: Exception) {
-            config.close()
+        } catch (e: CancellationException) {
             throw e
+        } catch (e: TimeoutException) {
+            TranslationOutcome.Error(R.string.error_timeout)
+        } catch (e: Exception) {
+            TranslationOutcome.Error(if (started) R.string.error_stop else R.string.error_start)
         }
     }
+}
 
-    suspend fun stopListening(): TranslationOutcome? =
-        withContext(Dispatchers.IO) {
-            val activeRecognizer = recognizer
-                ?: return@withContext null
+// The SDK delivers callbacks on worker threads. Each recording owns its own buffer.
+internal class RecognitionBuffer {
+    private val original = StringBuilder()
+    private val translated = StringBuilder()
+    private var failed = false
+    private var missingTranslation = false
 
-            try {
-                activeRecognizer.stopContinuousRecognitionAsync().get()
+    @Synchronized
+    fun preview(partial: String): String =
+        listOf(original.toString(), partial.trim()).filter { it.isNotBlank() }.joinToString(" ")
 
-                synchronized(resultLock) {
-                    val error = recognitionError
-
-                    when {
-                        error != null -> {
-                            TranslationOutcome.Error(error)
-                        }
-
-                        recognizedBuilder.isEmpty() -> {
-                            TranslationOutcome.Error(
-                                R.string.error_no_speech
-                            )
-                        }
-
-                        else -> {
-                            TranslationOutcome.Success(
-                                recognizedText = recognizedBuilder.toString(),
-                                translatedText = translatedBuilder.toString(),
-                            )
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                TranslationOutcome.Error(
-                    R.string.error_stop
-                )
-            } finally {
-                activeRecognizer.close()
-                activeConfig?.close()
-                recognizer = null
-                activeConfig = null
+    @Synchronized
+    fun append(text: String, translation: String): String {
+        if (text.isNotBlank()) {
+            if (original.isNotEmpty()) original.append(' ')
+            original.append(text.trim())
+            if (translation.isBlank()) {
+                missingTranslation = true
+            } else {
+                if (translated.isNotEmpty()) translated.append(' ')
+                translated.append(translation.trim())
             }
         }
+        return original.toString()
+    }
+
+    @Synchronized
+    fun fail() {
+        failed = true
+    }
+
+    @Synchronized
+    fun outcome(): TranslationOutcome = when {
+        failed -> TranslationOutcome.Error(R.string.error_azure)
+        original.isEmpty() -> TranslationOutcome.Error(R.string.error_no_speech)
+        missingTranslation -> TranslationOutcome.Error(R.string.error_translate)
+        else -> TranslationOutcome.Success(original.toString(), translated.toString())
+    }
 }

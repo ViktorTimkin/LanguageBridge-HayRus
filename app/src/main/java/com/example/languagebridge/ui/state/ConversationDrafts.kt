@@ -1,46 +1,34 @@
 package com.example.languagebridge.ui.state
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import com.example.languagebridge.data.Language
 
-class ConversationDrafts(
-    private val russianDraft: MutableState<String>,
-    private val armenianDraft: MutableState<String>,
-) {
-    fun textFor(language: Language): String {
-        return stateFor(language).value
+class ConversationDrafts(private val savedState: SavedStateHandle) {
+    private var russian by mutableStateOf(savedState.get<String>("draft_ru").orEmpty())
+    private var armenian by mutableStateOf(savedState.get<String>("draft_hy").orEmpty())
+
+    fun textFor(language: Language): String = when (language) {
+        Language.RUSSIAN -> russian
+        Language.ARMENIAN -> armenian
     }
 
     fun update(language: Language, text: String) {
-        stateFor(language).value = text
-    }
-
-    private fun stateFor(language: Language): MutableState<String> {
-        return when (language) {
-            Language.RUSSIAN -> russianDraft
-            Language.ARMENIAN -> armenianDraft
+        when (language) {
+            Language.RUSSIAN -> {
+                russian = text
+                savedState["draft_ru"] = text
+            }
+            Language.ARMENIAN -> {
+                armenian = text
+                savedState["draft_hy"] = text
+            }
         }
     }
-}
 
-@Composable
-fun rememberConversationDrafts(): ConversationDrafts {
-    val russianDraft = rememberSaveable {
-        mutableStateOf("")
-    }
-
-    val armenianDraft = rememberSaveable {
-        mutableStateOf("")
-    }
-
-    return remember(russianDraft, armenianDraft) {
-        ConversationDrafts(
-            russianDraft = russianDraft,
-            armenianDraft = armenianDraft,
-        )
+    fun clearIfUnchanged(language: Language, sent: String) {
+        if (textFor(language) == sent) update(language, "")
     }
 }

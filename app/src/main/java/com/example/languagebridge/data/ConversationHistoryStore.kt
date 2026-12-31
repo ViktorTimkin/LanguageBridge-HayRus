@@ -1,6 +1,7 @@
 package com.example.languagebridge.data
 
 import android.content.Context
+import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -50,15 +51,11 @@ class ConversationHistoryStore(context: Context) {
             )
         }
 
-        preferences.edit()
-            .putString(KEY_HISTORY, array.toString())
-            .apply()
+        preferences.edit { putString(KEY_HISTORY, array.toString()) }
     }
 
     fun clear() {
-        preferences.edit()
-            .remove(KEY_HISTORY)
-            .apply()
+        preferences.edit { remove(KEY_HISTORY) }
     }
 
     companion object {

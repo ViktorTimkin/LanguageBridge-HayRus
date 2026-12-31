@@ -1,17 +1,16 @@
-
 package com.example.languagebridge.data.translation
 
 import com.example.languagebridge.R
-
 import com.example.languagebridge.data.TranslationOutcome
+import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
+import java.net.URL
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.SocketTimeoutException
-import java.net.URL
 
 class TextTranslationService(
     private val translatorKey: String
@@ -62,11 +61,14 @@ class TextTranslationService(
                     .bufferedReader(Charsets.UTF_8)
                     .use { it.readText() }
 
-                val translatedText = JSONArray(response)
+                val translation = JSONArray(response)
                     .getJSONObject(0)
                     .getJSONArray("translations")
                     .getJSONObject(0)
-                    .getString("text")
+                val translatedText = translation.opt("text") as? String
+                if (translatedText.isNullOrBlank()) {
+                    return@withContext TranslationOutcome.Error(R.string.error_translate)
+                }
 
                 TranslationOutcome.Success(
                     recognizedText = text,
@@ -81,6 +83,8 @@ class TextTranslationService(
 
         } catch (e: CancellationException) {
             throw e
+        } catch (e: JSONException) {
+            TranslationOutcome.Error(R.string.error_translate)
         } catch (e: SocketTimeoutException) {
             TranslationOutcome.Error(
                 R.string.error_timeout

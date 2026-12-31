@@ -1,4 +1,3 @@
-import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -9,20 +8,20 @@ plugins {
 val localProperties = Properties().apply {
     val localFile = rootProject.file("local.properties")
     if (localFile.exists()) {
-        load(FileInputStream(localFile))
+        localFile.inputStream().use { load(it) }
     }
 }
+
 android {
     namespace = "com.example.languagebridge"
     compileSdk = 37
-
 
     defaultConfig {
         applicationId = "com.example.languagebridge"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.3.0"
+        versionCode = 2
+        versionName = "1.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -42,8 +41,6 @@ android {
             "\"${localProperties.getProperty("AZURE_TRANSLATOR_KEY", "")}\""
         )
     }
-
-
 
     buildTypes {
         release {
@@ -67,13 +64,16 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.material3)
-    implementation("androidx.compose.material:material-icons-core")
+    implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation("com.microsoft.cognitiveservices.speech:client-sdk:1.44.0")
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.azure.speech)
+    implementation(libs.kotlinx.coroutines.android)
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -81,6 +81,4 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 }

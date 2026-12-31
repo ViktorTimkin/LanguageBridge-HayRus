@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu">Меню</string>
+    <string name="clear_chat">Очистить чат</string>
+    <string name="clear_title">Очистить чат?</string>
+    <string name="clear_message">Все сообщения этого разговора будут удалены с устройства.</string>
+    <string name="clear_confirm">Очистить</string>
+    <string name="cancel">Отмена</string>
+    <string name="text_size">Размер текста: %1$s</string>
+    <string name="auto_speak">Автоматическая озвучка</string>
+    <string name="hy_transcription">Армянский русскими буквами</string>
+    <string name="ru_transcription">Русский армянскими буквами</string>
+    <string name="swap_sides">⇅ Сменить стороны</string>
+    <string name="flip_top">↻ Верхний чат</string>
+    <string name="typing">Показать или скрыть поля ввода</string>
+    <string name="copied">Скопировано</string>
+    <string name="play_normal">Повторить на обычной скорости</string>
+    <string name="play_slow">Повторить медленно</string>
+    <string name="cannot_open">Не удалось открыть системное окно.</string>
+    <string name="no_mic">Нажмите, чтобы разрешить доступ к микрофону</string>
+    <string name="connecting">Подключение…</string>
+    <string name="listening">Слушаю…</string>
+    <string name="mic_busy">Микрофон занят</string>
+    <string name="translating">Перевод…</string>
+    <string name="speaking">Озвучка…</string>
+    <string name="update_title">Доступна версия %1$s</string>
+    <string name="update_default">Вышло обновление HayRus.</string>
+    <string name="downloading">Загрузка %1$d%%</string>
+    <string name="update">Обновить</string>
+    <string name="later">Позже</string>
+    <string name="allow_install">Разрешите установку для HayRus и нажмите «Обновить» ещё раз.</string>
+    <string name="download_failed">Не удалось скачать обновление.</string>
+    <string name="install_failed">Не удалось установить обновление.</string>
+    <string name="error_start">Не удалось включить микрофон. Проверьте разрешение и подключение к интернету.</string>
+    <string name="error_speech">Не удалось обработать речь. Попробуйте ещё раз.</string>
+    <string name="error_translate">Не удалось перевести текст. Попробуйте ещё раз.</string>
+    <string name="error_speak">Не удалось озвучить текст.</string>
+    <string name="error_azure">Ошибка распознавания речи. Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="error_no_speech">Речь не распознана. Попробуйте ещё раз.</string>
+    <string name="error_stop">Не удалось завершить распознавание речи.</string>
+    <string name="error_timeout">Сервер не ответил вовремя. Попробуйте ещё раз.</string>
+    <string name="error_connection">Не удалось подключиться к серверу. Проверьте интернет.</string>
+    <string name="error_limit">Сервис временно ограничил число запросов. Повторите позже.</string>
+    <string-array name="text_scale_labels">
+        <item>Обычный</item>
+        <item>Крупный</item>
+        <item>Очень крупный</item>
+    </string-array>
+</resources>

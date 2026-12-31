@@ -1,8 +1,5 @@
 package com.example.languagebridge.ui
 
-import androidx.compose.ui.res.stringResource
-import com.example.languagebridge.R
-
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -29,11 +26,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.languagebridge.R
 import com.example.languagebridge.data.ConversationTurn
 import com.example.languagebridge.data.Language
 import com.example.languagebridge.ui.theme.AppColors
@@ -45,6 +44,7 @@ fun ConversationZone(
     conversation: List<ConversationTurn>,
     listState: LazyListState,
     hasMicPermission: Boolean,
+    onRequestMicPermission: () -> Unit,
     state: TranslatorState,
     onPressStart: (Language) -> Boolean,
     onPressEnd: (Language) -> Unit,
@@ -69,6 +69,12 @@ fun ConversationZone(
         AppColors.TextSecondary
     } else {
         AppColors.AccentBlue
+    }
+
+    DisposableEffect(language) {
+        onDispose {
+            if (isRecordingSession) onPressEnd(language)
+        }
     }
 
     LaunchedEffect(isPressed) {
@@ -242,9 +248,10 @@ fun ConversationZone(
         }
 
         Button(
-            onClick = {},
-            enabled = hasMicPermission &&
-                    (!isBusy || isRecordingSession),
+            onClick = {
+                if (!hasMicPermission) onRequestMicPermission()
+            },
+            enabled = !isBusy || isRecordingSession,
             interactionSource = interactionSource,
             shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(

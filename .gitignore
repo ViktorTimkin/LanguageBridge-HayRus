@@ -22,3 +22,16 @@ Thumbs.db
 
 # Android captures
 captures/
+
+# Local release output and signing files
+/app/release/
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+key.properties
+
+# Local project exports
+/LanguageBridge_CodeSnapshot*.txt
+/HayRus-*.patch

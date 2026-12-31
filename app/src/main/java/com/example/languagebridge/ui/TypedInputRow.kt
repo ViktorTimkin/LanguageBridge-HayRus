@@ -34,16 +34,14 @@ fun TypedInputRow(
     typedText: String,
     onTextChange: (String) -> Unit,
     isBusy: Boolean,
-    onSend: (Language, String) -> Boolean,
-    placeholderFlipped: Boolean = false,
+    onSend: (Language, String) -> Unit,
     modifier: Modifier = Modifier,
+    placeholderFlipped: Boolean = false,
 ) {
     val canSend = !isBusy && typedText.isNotBlank()
 
     val send: () -> Unit = {
-        if (canSend && onSend(language, typedText)) {
-            onTextChange("")
-        }
+        if (canSend) onSend(language, typedText)
     }
     BasicTextField(
         value = typedText,

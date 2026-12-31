@@ -11,7 +11,14 @@ Works on a push-to-talk basis (press and hold — speak — release).
 * Speech recognition in Russian and Armenian
 * Text translation between languages using either voice input or manually entered text
 * Translation playback using a neural voice, with the option to replay at normal or slow speed
-* "Face-to-face" mode: two independent conversations are displayed on the screen (the upper one can be rotated 180° for the person sitting opposite), each with its own recording button.
+* Two views of one conversation with separate recording buttons. The upper half can rotate 180°.
+* Russian and Armenian menus, three text sizes and optional automatic playback.
+* Pronunciation guides that can be enabled separately for each language.
+* Separate drafts for both languages. A failed translation leaves the draft in the input field.
+* The last 100 messages are restored on launch. Clear the history from the menu.
+* Update checks through GitHub Releases.
+
+Translation and speech playback require internet access. The app sends speech and typed text to Microsoft Azure.
 
 ## Technology Stack
 
