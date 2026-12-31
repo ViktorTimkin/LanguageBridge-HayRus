@@ -1,5 +1,8 @@
 package com.example.languagebridge.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.languagebridge.R
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,12 +24,13 @@ fun UpdateDialog(
 ) {
     AlertDialog(
         onDismissRequest = { if (progress == null) onDismiss() },
-        title = { Text("Доступна версия ${update.version}") },
+        title = { Text(stringResource(R.string.update_title, update.version)) },
         text = {
             Column {
-                Text(update.notes.replace("* ", "• ").ifBlank { "Вышло обновление HayRus." })
+                val fallback = stringResource(R.string.update_default)
+                Text(update.notes.replace("* ", "• ").ifBlank { fallback })
                 progress?.let {
-                    Text("Загрузка ${(it * 100).toInt()}%", modifier = Modifier.padding(top = 12.dp))
+                    Text(stringResource(R.string.downloading, (it * 100).toInt()), modifier = Modifier.padding(top = 12.dp))
                     LinearProgressIndicator(
                         progress = { it },
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
@@ -35,10 +39,10 @@ fun UpdateDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onUpdate, enabled = progress == null) { Text("Обновить") }
+            TextButton(onClick = onUpdate, enabled = progress == null) { Text(stringResource(R.string.update)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = progress == null) { Text("Позже") }
+            TextButton(onClick = onDismiss, enabled = progress == null) { Text(stringResource(R.string.later)) }
         },
     )
 }

@@ -1,9 +1,15 @@
 package com.example.languagebridge.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.languagebridge.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -25,13 +31,14 @@ fun TranslatorControlPanel(
     onFlipTopZone: () -> Unit,
     settingsMenu: @Composable () -> Unit,
 ) {
+    val typingLabel = stringResource(R.string.typing)
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(
             onClick = onToggleTyping,
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(40.dp).semantics { contentDescription = typingLabel },
         ) {
             Text(
                 text = "⌨",
@@ -45,13 +52,15 @@ fun TranslatorControlPanel(
         }
 
         ControlButton(
-            text = "⇅ Поменять стороны",
+            text = stringResource(R.string.swap_sides),
+            modifier = Modifier.weight(1f),
             enabled = !isBusy,
             onClick = onSwapLanguages,
         )
 
         ControlButton(
-            text = "🔄 Верхний чат",
+            text = stringResource(R.string.flip_top),
+            modifier = Modifier.weight(1f),
             enabled = !isBusy,
             onClick = onFlipTopZone,
         )
@@ -63,14 +72,15 @@ fun TranslatorControlPanel(
 @Composable
 private fun ControlButton(
     text: String,
+    modifier: Modifier,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
     Button(
         enabled = enabled,
         onClick = onClick,
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        modifier = Modifier.height(36.dp),
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+        modifier = modifier.heightIn(min = 36.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = AppColors.AccentBlue
         ),
@@ -78,6 +88,8 @@ private fun ControlButton(
         Text(
             text = text,
             color = AppColors.TextPrimary,
+            textAlign = TextAlign.Center,
+            lineHeight = 16.sp,
             fontSize = 13.sp
         )
     }

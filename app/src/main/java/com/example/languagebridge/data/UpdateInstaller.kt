@@ -1,6 +1,8 @@
 
 package com.example.languagebridge.data
 
+import com.example.languagebridge.R
+
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -165,13 +167,9 @@ class InstallResultReceiver : BroadcastReceiver() {
             PackageInstaller.STATUS_SUCCESS -> Unit
 
             else -> {
-                val message = intent.getStringExtra(
-                    PackageInstaller.EXTRA_STATUS_MESSAGE
-                ) ?: "неизвестная ошибка"
-
                 Toast.makeText(
                     context,
-                    "Не удалось установить: $message",
+                    R.string.install_failed,
                     Toast.LENGTH_LONG
                 ).show()
             }

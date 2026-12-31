@@ -1,5 +1,8 @@
 package com.example.languagebridge.ui
 
+import androidx.compose.ui.res.stringResource
+import com.example.languagebridge.R
+
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -158,7 +161,7 @@ fun ConversationZone(
                                     ) {
                                         Toast.makeText(
                                             context,
-                                            "Скопировано",
+                                            R.string.copied,
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -181,7 +184,7 @@ fun ConversationZone(
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
                                 contentDescription =
-                                    "Повторить на обычной скорости",
+                                    stringResource(R.string.play_normal),
                                 tint = playbackTint
                             )
                         }
@@ -203,7 +206,7 @@ fun ConversationZone(
 
                                 Icon(
                                     imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = "Повторить медленно",
+                                    contentDescription = stringResource(R.string.play_slow),
                                     tint = playbackTint,
                                     modifier = Modifier
                                         .size(24.dp)
@@ -258,23 +261,23 @@ fun ConversationZone(
             Text(
                 text = when {
                     !hasMicPermission ->
-                        "Нет разрешения на микрофон"
+                        stringResource(R.string.no_mic)
 
                     state == TranslatorState.STARTING ->
-                        "Подключение..."
+                        stringResource(R.string.connecting)
 
                     state == TranslatorState.LISTENING ->
                         if (isRecordingSession) {
-                            "Слушаю..."
+                            stringResource(R.string.listening)
                         } else {
-                            "Микрофон занят"
+                            stringResource(R.string.mic_busy)
                         }
 
                     state == TranslatorState.TRANSLATING ->
-                        "Перевод..."
+                        stringResource(R.string.translating)
 
                     state == TranslatorState.SPEAKING ->
-                        "Озвучка..."
+                        stringResource(R.string.speaking)
 
                     else -> language.holdToSpeakPrompt
                 },

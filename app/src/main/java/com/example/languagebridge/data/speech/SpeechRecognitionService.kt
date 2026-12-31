@@ -1,5 +1,7 @@
 package com.example.languagebridge.data.speech
 
+import com.example.languagebridge.R
+
 import com.example.languagebridge.data.TranslationOutcome
 import com.microsoft.cognitiveservices.speech.CancellationReason
 import com.microsoft.cognitiveservices.speech.PropertyId
@@ -21,7 +23,7 @@ class SpeechRecognitionService(
     private val translatedBuilder = StringBuilder()
 
     private val resultLock = Any()
-    private var recognitionError: String? = null
+    private var recognitionError: Int? = null
 
     suspend fun startListening(
         sourceLang: String,
@@ -105,8 +107,7 @@ class SpeechRecognitionService(
                 newRecognizer.canceled.addEventListener { _, event ->
                     if (event.reason == CancellationReason.Error) {
                         synchronized(resultLock) {
-                            recognitionError = "Ошибка Azure Speech. " +
-                                    "Проверьте интернет и попробуйте ещё раз."
+                            recognitionError = R.string.error_azure
                         }
                     }
                 }
@@ -145,7 +146,7 @@ class SpeechRecognitionService(
 
                         recognizedBuilder.isEmpty() -> {
                             TranslationOutcome.Error(
-                                "Речь не распознана. Попробуйте ещё раз."
+                                R.string.error_no_speech
                             )
                         }
 
@@ -159,8 +160,7 @@ class SpeechRecognitionService(
                 }
             } catch (e: Exception) {
                 TranslationOutcome.Error(
-                    "Ошибка остановки распознавания: " +
-                            (e.message ?: "Неизвестная ошибка")
+                    R.string.error_stop
                 )
             } finally {
                 activeRecognizer.close()

@@ -1,5 +1,7 @@
 package com.example.languagebridge.ui
 
+import com.example.languagebridge.R
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +45,7 @@ class TranslatorViewModel(
     val isBusy: Boolean
         get() = state != TranslatorState.IDLE
 
-    var errorMessage by mutableStateOf<String?>(null)
+    var errorMessageRes by mutableStateOf<Int?>(null)
         private set
 
     var autoSpeakEnabled by mutableStateOf(true)
@@ -57,7 +59,7 @@ class TranslatorViewModel(
 
         conversation.clear()
         historyStore.clear()
-        errorMessage = null
+        errorMessageRes = null
     }
 
     fun updateAutoSpeakEnabled(enabled: Boolean) {
@@ -67,7 +69,7 @@ class TranslatorViewModel(
     fun startListening(sourceLanguage: Language): Boolean {
         if (isBusy) return false
 
-        errorMessage = null
+        errorMessageRes = null
         liveSpeech = null
         state = TranslatorState.STARTING
         activeLanguage = sourceLanguage
@@ -103,7 +105,7 @@ class TranslatorViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                errorMessage = "Ошибка запуска микрофона: ${e.message}"
+                errorMessageRes = R.string.error_start
 
                 if (activeLanguage == sourceLanguage) {
                     activeLanguage = null
@@ -135,7 +137,7 @@ class TranslatorViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                errorMessage = "Ошибка обработки речи: ${e.message}"
+                errorMessageRes = R.string.error_speech
             } finally {
                 liveSpeech = null
                 startJob = null
@@ -150,7 +152,7 @@ class TranslatorViewModel(
     ): Boolean {
         if (text.isBlank() || isBusy) return false
 
-        errorMessage = null
+        errorMessageRes = null
         state = TranslatorState.TRANSLATING
 
         viewModelScope.launch {
@@ -166,7 +168,7 @@ class TranslatorViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                errorMessage = "Ошибка перевода: ${e.message}"
+                errorMessageRes = R.string.error_translate
             } finally {
                 state = TranslatorState.IDLE
             }
@@ -186,7 +188,7 @@ class TranslatorViewModel(
 
         if (text.isBlank()) return
 
-        errorMessage = null
+        errorMessageRes = null
         state = TranslatorState.SPEAKING
 
         viewModelScope.launch {
@@ -206,7 +208,7 @@ class TranslatorViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                errorMessage = "Ошибка озвучки: ${e.message}"
+                errorMessageRes = R.string.error_speak
             } finally {
                 state = TranslatorState.IDLE
             }
@@ -265,13 +267,13 @@ class TranslatorViewModel(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        errorMessage = "Ошибка озвучки: ${e.message}"
+                        errorMessageRes = R.string.error_speak
                     }
                 }
             }
 
             is TranslationOutcome.Error -> {
-                errorMessage = outcome.message
+                errorMessageRes = outcome.messageRes
             }
         }
     }

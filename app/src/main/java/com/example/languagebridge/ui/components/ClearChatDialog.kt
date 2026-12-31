@@ -1,5 +1,8 @@
 package com.example.languagebridge.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.languagebridge.R
+
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,13 +20,13 @@ fun ClearChatDialog(
         containerColor = AppColors.BubbleBackground,
         title = {
             Text(
-                text = "Очистить чат?",
+                text = stringResource(R.string.clear_title),
                 color = AppColors.TextPrimary
             )
         },
         text = {
             Text(
-                text = "Все сообщения текущего разговора будут удалены.",
+                text = stringResource(R.string.clear_message),
                 color = AppColors.TextSecondary
             )
         },
@@ -33,7 +36,7 @@ fun ClearChatDialog(
                 onClick = onConfirm
             ) {
                 Text(
-                    text = "Очистить",
+                    text = stringResource(R.string.clear_confirm),
                     color = AppColors.ErrorRed
                 )
             }
@@ -41,7 +44,7 @@ fun ClearChatDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(
-                    text = "Отмена",
+                    text = stringResource(R.string.cancel),
                     color = AppColors.TextPrimary
                 )
             }

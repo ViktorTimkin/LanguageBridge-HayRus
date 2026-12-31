@@ -1,6 +1,8 @@
 
 package com.example.languagebridge.data.translation
 
+import com.example.languagebridge.R
+
 import com.example.languagebridge.data.TranslationOutcome
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -71,23 +73,21 @@ class TextTranslationService(
                     translatedText = translatedText,
                 )
             } else {
-                val error = connection.errorStream
-                    ?.bufferedReader(Charsets.UTF_8)
-                    ?.use { it.readText() }
-                    ?: "HTTP $responseCode"
-
-                TranslationOutcome.Error(error)
+                TranslationOutcome.Error(
+                    if (responseCode == 429) R.string.error_limit
+                    else R.string.error_translate
+                )
             }
 
         } catch (e: CancellationException) {
             throw e
         } catch (e: SocketTimeoutException) {
             TranslationOutcome.Error(
-                "Превышено время ожидания ответа сервера"
+                R.string.error_timeout
             )
         } catch (e: Exception) {
             TranslationOutcome.Error(
-                e.message ?: "Ошибка подключения к серверу"
+                R.string.error_connection
             )
         } finally {
             connection?.disconnect()

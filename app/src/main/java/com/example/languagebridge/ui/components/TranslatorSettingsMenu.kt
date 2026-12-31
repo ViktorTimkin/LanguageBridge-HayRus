@@ -1,5 +1,8 @@
 package com.example.languagebridge.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.languagebridge.R
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -49,7 +52,7 @@ fun TranslatorSettingsMenu(
         ) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
-                contentDescription = "Меню",
+                contentDescription = stringResource(R.string.menu),
                 tint = AppColors.TextPrimary,
             )
         }
@@ -63,7 +66,7 @@ fun TranslatorSettingsMenu(
                 enabled = canClearChat,
                 text = {
                     Text(
-                        text = "Очистить чат",
+                        text = stringResource(R.string.clear_chat),
                         color = clearColor
                     )
                 },
@@ -83,7 +86,7 @@ fun TranslatorSettingsMenu(
             DropdownMenuItem(
                 text = {
                     Text(
-                        text = "Размер текста: $textScaleLabel",
+                        text = stringResource(R.string.text_size, textScaleLabel),
                         color = AppColors.TextPrimary,
                     )
                 },
@@ -94,7 +97,7 @@ fun TranslatorSettingsMenu(
             )
 
             SettingsSwitchItem(
-                title = "Автоматическая озвучка",
+                title = stringResource(R.string.auto_speak),
                 checked = autoSpeakEnabled,
                 enabled = !isBusy,
                 onCheckedChange = { enabled ->
@@ -104,7 +107,7 @@ fun TranslatorSettingsMenu(
             )
 
             SettingsSwitchItem(
-                title = "Армянская транскрипция",
+                title = stringResource(R.string.hy_transcription),
                 checked = transcriptionEnabled,
                 onCheckedChange = { enabled ->
                     onTranscriptionChanged(enabled)
@@ -113,7 +116,7 @@ fun TranslatorSettingsMenu(
             )
 
             SettingsSwitchItem(
-                title = "Русская транскрипция",
+                title = stringResource(R.string.ru_transcription),
                 checked = russianTranscriptionEnabled,
                 onCheckedChange = { enabled ->
                     onRussianTranscriptionChanged(enabled)

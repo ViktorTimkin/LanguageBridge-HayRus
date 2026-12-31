@@ -170,7 +170,7 @@ class MainActivity : ComponentActivity() {
             )
             Toast.makeText(
                 this,
-                "Разрешите установку для HayRus и нажмите «Обновить» ещё раз",
+                R.string.allow_install,
                 Toast.LENGTH_LONG,
             ).show()
             return
@@ -183,7 +183,7 @@ class MainActivity : ComponentActivity() {
                 updateProgress = null
                 Toast.makeText(
                     this@MainActivity,
-                    "Не удалось скачать обновление",
+                    R.string.download_failed,
                     Toast.LENGTH_LONG
                 ).show()
                 return@launch

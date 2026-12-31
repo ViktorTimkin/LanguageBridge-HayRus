@@ -1,5 +1,9 @@
 package com.example.languagebridge.ui
 
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import com.example.languagebridge.R
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -180,7 +184,7 @@ fun TranslatorScreen(
                         canClearChat = canClearChat,
                         isBusy = viewModel.isBusy,
                         textScaleLabel =
-                            AppPreferences.TEXT_SCALE_LABELS[textScaleIndex],
+                            stringArrayResource(R.array.text_scale_labels)[textScaleIndex],
                         autoSpeakEnabled = viewModel.autoSpeakEnabled,
                         transcriptionEnabled = transcriptionEnabled,
                         onClearChat = {
@@ -220,9 +224,9 @@ fun TranslatorScreen(
                 )
             }
 
-            viewModel.errorMessage?.let {
+            viewModel.errorMessageRes?.let { messageRes ->
                 Text(
-                    text = "Ошибка: $it",
+                    text = stringResource(messageRes),
                     color = AppColors.ErrorRed,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 4.dp),
